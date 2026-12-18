@@ -19,8 +19,8 @@
 
 | ID | Description | Severity | Path | Reproduction | Expected | Actual | Root Cause | File Fix | Test |
 |----|-------------|----------|------|-------------|----------|--------|------------|----------|------|
-| P2-01 | `fmtShort` called without import in planner.js | Medium | `src/pages/planner.js` | View planner page | Correct short date | `fmtShort` undefined error | Import missing from `core/date.js` | Add `import { fmtShort } from "@/core/date"` | Re-run after fix: no error |
-| P2-02 | Calendar shows fixed 35-day array starting Monday | Medium | `src/pages/calendar.js` | View calendar | Grid starts Sunday, shows relevant days | Starts Monday, fixed 35 cells | Hardcoded array, wrong first day | Replace with dynamic calendar generation using Jalali library | Re-run after fix: correct grid |
+| P2-01 | `fmtShort` called without import in planner.js | Medium | `src/pages/planner.js` | View planner page | Correct short date | `fmtShort` undefined error | **Fixed** — import added: `import { fmtShort } from "@/core/date"` | ✅ Added `fmtShort` import in `src/app/[locale]/planner/page.tsx` | Re-run after fix: no error |
+| P2-02 | Calendar shows fixed 35-day array starting Monday | Medium | `src/pages/calendar.js` | View calendar | Grid starts Sunday, shows relevant days | Starts Monday, fixed 35 cells | **Fixed** — dynamic calendar generation using Jalali library and `monthGrid` from `core/date` | ✅ Updated `src/app/[locale]/calendar/page.tsx` with `monthGrid` and dynamic grid | Re-run after fix: correct grid |
 | P2-03 | Translations missing for new pages (compare, needs, programs) | Medium | `src/app/[locale]/**, src/locales/dict.js` | Navigate to new pages | All UI text in correct language | English text only, missing fa keys | dict.js has parity but new pages don't use `useTranslations` hook | Add `useTranslations()` to all new page components | Re-run after fix: both languages work |
 
 ## P3 — Low (Cosmetic/UX)

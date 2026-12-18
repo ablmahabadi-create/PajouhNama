@@ -360,5 +360,11 @@ const dict = {
   "search.activeFiltersCount": ["{n} فیلتر", "{n} filters"],
   "search.loginRequired": ["برای ذخیرهٔ جستجو نیازی به ورود نیست؛ جستجوها در همین مرورگر می‌مانند.", "No sign-in is needed to save a search; searches stay in this browser."],
   "search.personalFilters": ["فیلترهای شخصی", "Personal filters"],
+  "search.saveTitle": ["ذخیرهٔ جستجو", "Save search"],
+  "search.saveName": ["نام جستجو", "Search name"],
+  "search.saveDesc": ["توضیح (اختیاری)", "Description (optional)"],
+  "search.saveAlert": ["فعال کردن هشدار برای نتایج جدید", "Enable alerts for new results"],
+  "search.pageSize": ["نتیجه در هر صفحه", "Results per page"],
+  "search.badgeNear": ["موضوع نزدیک", "Near topic"],
 };
 export default dict;

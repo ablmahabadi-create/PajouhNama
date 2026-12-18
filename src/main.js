@@ -2,8 +2,8 @@
 import { setLang, t, getLang } from "./core/i18n.js";
 import { onRoute, ensureLangPrefix, syncLangPreference, parseHash } from "./core/router.js";
 import { initModal, closeModal, toast, announce } from "./core/dom.js";
-import { applyTheme, renderChrome, bindChrome, closeDrawer, openDrawer } from "./ui/shell.js";
-import { refresh, setRefresher, setChromeUpdater, updateChrome } from "./core/refresh.js";
+import { applyTheme, renderChrome, bindChrome, bindQuickActions, closeDrawer, openDrawer } from "./ui/shell.js";
+import { refresh, setRefresher, setChromeUpdater, updateChrome, takeRenderOpts } from "./core/refresh.js";
 import { subscribe, getState } from "./core/store.js";
 import { resolvePage } from "./pages/index.js";
 import { toggleCompare, markNotificationRead } from "./services/personal.js";
@@ -11,9 +11,12 @@ import { toggleCompare, markNotificationRead } from "./services/personal.js";
 let currentRoute = null;
 let currentPage = null;
 let renderSeq = 0;
+const scrollPositions = new Map();
 
 async function handleRoute(route, { initial = false } = {}) {
   const seq = ++renderSeq;
+  const renderOpts = takeRenderOpts();
+  if (currentRoute && currentRoute.raw !== route.raw) scrollPositions.set(currentRoute.raw, window.scrollY);
   closeDrawer();
   if (document.getElementById("modal")?.open) closeModal({ restore: false });
   const prevPage = currentPage;
@@ -56,11 +59,15 @@ async function handleRoute(route, { initial = false } = {}) {
   const mainHeading = main.querySelector("h1");
   if (mainHeading) announce(mainHeading.textContent.trim());
   if (!initial) {
-    window.scrollTo(0, 0);
-    try {
-      main.focus({ preventScroll: true });
-    } catch {
-      /* ignore */
+    const keep = renderOpts.keepScroll === true;
+    const y = keep ? window.scrollY : scrollPositions.get(route.raw) ?? 0;
+    if (!keep || y) window.scrollTo(0, y);
+    if (!keep) {
+      try {
+        main.focus({ preventScroll: true });
+      } catch {
+        /* ignore */
+      }
     }
   }
 }
@@ -82,6 +89,11 @@ function rerender() {
 
 function setupGlobalActions() {
   document.addEventListener("click", (e) => {
+    if (e.target.closest('[data-action="close-modal"]')) {
+      e.preventDefault();
+      closeModal();
+      return;
+    }
     const cmp = e.target.closest('[data-action="toggle-compare"]');
     if (cmp) {
       e.preventDefault();
@@ -122,6 +134,7 @@ function setupGlobalActions() {
 function boot() {
   ensureLangPrefix();
   bindChrome();
+  bindQuickActions();
   setupGlobalActions();
   initModal();
   setRefresher(rerender);

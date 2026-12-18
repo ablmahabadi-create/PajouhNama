@@ -1,0 +1,57 @@
+// Bilingual lexicon and synonyms used by the local search engine.
+// "related" concepts are offered as near topics; they are only included in
+// results when the user explicitly enables search expansion.
+export const concepts = [
+  { id: "religious-education", fa: ["تربیت دینی", "آموزش دینی", "تعلیم و تربیت دینی", "علوم دینی"], en: ["religious education", "religious studies education"], related: ["moral-education"] },
+  { id: "moral-education", fa: ["تربیت اخلاقی", "آموزش اخلاق", "اخلاق و تربیت"], en: ["moral education", "character education", "values education"], related: ["religious-education"] },
+  { id: "ai", fa: ["هوش مصنوعی", "هوش ماشینی"], en: ["artificial intelligence", "ai"], related: ["machine-learning"] },
+  { id: "machine-learning", fa: ["یادگیری ماشین", "یادگیری ماشینی"], en: ["machine learning", "ml"], related: ["ai"] },
+  { id: "computer-vision", fa: ["بینایی ماشین", "بینایی کامپیوتر"], en: ["computer vision", "image analysis"], related: ["ai"] },
+  { id: "renewable-energy", fa: ["انرژی تجدیدپذیر", "انرژی‌های تجدیدپذیر", "انرژی پاک"], en: ["renewable energy", "clean energy"], related: ["energy", "solar"] },
+  { id: "solar", fa: ["انرژی خورشیدی", "خورشیدی"], en: ["solar energy", "solar"], related: ["renewable-energy"] },
+  { id: "energy", fa: ["انرژی", "مصرف انرژی"], en: ["energy", "energy consumption"], related: ["renewable-energy"] },
+  { id: "climate-change", fa: ["تغییر اقلیم", "تغییرات اقلیمی", "تغییر آب‌وهوا"], en: ["climate change", "climate"], related: ["environment"] },
+  { id: "environment", fa: ["محیط زیست", "محیط‌زیست"], en: ["environment", "environmental"], related: ["climate-change"] },
+  { id: "education", fa: ["علوم تربیتی", "علوم آموزشی", "آموزش و پرورش"], en: ["educational sciences", "education sciences", "education"], related: ["digital-learning"] },
+  { id: "digital-learning", fa: ["یادگیری دیجیتال", "آموزش دیجیتال", "یادگیری الکترونیکی"], en: ["digital learning", "digital education", "e-learning"], related: ["education", "digital-media"] },
+  { id: "digital-media", fa: ["رسانه‌های دیجیتال", "رسانه دیجیتال"], en: ["digital media", "digital media literacy"], related: ["media", "digital-learning"] },
+  { id: "media", fa: ["رسانه", "ارتباطات"], en: ["media", "communications"], related: ["digital-media"] },
+  { id: "mental-health", fa: ["سلامت روان", "بهداشت روان"], en: ["mental health", "psychological wellbeing"], related: ["psychology"] },
+  { id: "psychology", fa: ["روان‌شناسی", "روانشناسی"], en: ["psychology"], related: ["mental-health"] },
+  { id: "biotechnology", fa: ["زیست‌فناوری", "بیوتکنولوژی"], en: ["biotechnology", "biotech"], related: ["biology"] },
+  { id: "biology", fa: ["زیست‌شناسی", "زیستشناسی"], en: ["biology"], related: ["biotechnology"] },
+  { id: "neuroscience", fa: ["علوم اعصاب", "عصب‌شناسی"], en: ["neuroscience", "neurology"], related: ["clinical"] },
+  { id: "clinical", fa: ["پزشکی بالینی", "تشخیص بیماری"], en: ["clinical medicine", "diagnosis"], related: ["neuroscience"] },
+  { id: "water", fa: ["آب", "مدیریت آب", "منابع آب"], en: ["water", "water management"], related: ["environment"] },
+  { id: "education-technology", fa: ["فناوری آموزشی", "فناوری در آموزش"], en: ["educational technology", "education technology"], related: ["digital-learning"] },
+  { id: "media-literacy", fa: ["سواد رسانه‌ای"], en: ["media literacy"], related: ["digital-media"] },
+  { id: "postdoc", fa: ["پسادکتری", "پستداک", "دوره پسادکتری"], en: ["postdoc", "postdoctoral", "post-doctoral"], related: ["fellowship"] },
+  { id: "fellowship", fa: ["فرصت مطالعاتی", "فلوشیپ"], en: ["fellowship", "sabbatical", "visiting scholar"], related: ["postdoc"] },
+  { id: "phd", fa: ["دکتری", "رساله", "مقطع دکتری"], en: ["phd", "doctorate", "doctoral"], related: ["thesis"] },
+  { id: "thesis", fa: ["پایان‌نامه", "پایاننامه", "پایان نامه"], en: ["thesis", "dissertation"], related: ["phd"] },
+  { id: "grant", fa: ["گرنت", "کمک‌هزینه", "کمکهزینه", "حمایت مالی"], en: ["grant", "funding", "research funding"], related: [] },
+  { id: "rfp", fa: ["درخواست پیشنهاد", "دعوت به پیشنهاد"], en: ["request for proposals", "rfp"], related: ["research-contract"] },
+  { id: "research-contract", fa: ["قرارداد پژوهشی", "پروژه سفارشی"], en: ["research contract", "custom research project"], related: ["rfp"] },
+  { id: "robotics", fa: ["رباتیک", "ربات"], en: ["robotics", "robots"], related: ["ai"] },
+  { id: "materials", fa: ["مواد", "مواد زیست‌سازگار"], en: ["materials", "biomaterials"], related: [] },
+  { id: "sustainability", fa: ["پایداری", "توسعه پایدار"], en: ["sustainability", "sustainable development"], related: ["environment"] },
+  { id: "public-health", fa: ["سلامت عمومی", "بهداشت عمومی"], en: ["public health"], related: ["health"] },
+  { id: "health", fa: ["سلامت", "پزشکی"], en: ["health", "medical"], related: ["public-health"] },
+  { id: "transport", fa: ["حمل‌ونقل", "حمل و نقل", "ترابری"], en: ["transport", "transportation", "mobility"], related: ["sustainability"] },
+  { id: "agriculture", fa: ["کشاورزی", "زراعت"], en: ["agriculture", "agronomy"], related: ["environment"] },
+  { id: "equipment", fa: ["تجهیزات", "آزمایشگاه", "دسترسی به تجهیزات"], en: ["equipment", "laboratory access", "facility access"], related: [] },
+  { id: "dataset", fa: ["مجموعه داده", "داده پژوهشی"], en: ["dataset", "research data"], related: [] },
+  { id: "computing", fa: ["زیرساخت محاسباتی", "محاسبات"], en: ["computing infrastructure", "computing"], related: ["it"] },
+  { id: "it", fa: ["فناوری اطلاعات"], en: ["information technology", "it"], related: ["computing"] },
+  { id: "consortium", fa: ["کنسرسیوم", "شریک پژوهشی", "همکاری بین‌المللی"], en: ["consortium", "research partner", "international collaboration"], related: ["partner"] },
+  { id: "partner", fa: ["شریک", "همکار پژوهشی"], en: ["partner", "collaborator"], related: ["consortium"] },
+  { id: "innovation", fa: ["چالش نوآوری", "نوآوری"], en: ["innovation challenge", "innovation"], related: [] },
+  { id: "travel", fa: ["سفر پژوهشی", "هزینه سفر"], en: ["research travel", "travel grant"], related: [] },
+  { id: "prize", fa: ["جایزه پژوهشی", "جایزه"], en: ["research prize", "award"], related: [] },
+  { id: "non-cash", fa: ["حمایت غیرنقدی", "غیرنقدی"], en: ["non-cash support", "in-kind support"], related: [] },
+];
+
+export const conceptById = Object.fromEntries(concepts.map((c) => [c.id, c]));
+
+// Fast lookup from normalized term -> concept.
+// Built lazily by search service because normalizeFa/normalizeEn live in core.

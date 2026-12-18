@@ -1,31 +1,34 @@
 # PROJECT STATUS — PajouhNama Frontend v2.0
 
 ## Current phase
-PHASE 1 — AUDIT (complete, pending next phase)
+PHASE 2 — FOUNDATION (complete) → next: PHASE 3 — DESIGN SYSTEM
 
-## Baseline
-- Commit `1469441`, branch `main` at start.
-- Vite 8 + vanilla JS IIFE bundle, offline `dist/index.html`, 12 sample opportunities + 3 archive rows.
-- No browser (Chromium) available in the build VM; `smoke.cjs` could not be executed during audit.
+## Phase 1 (done, pushed to main `ac60250`)
+- `FEATURE-AUDIT.md`, `REQUIREMENTS-MATRIX.md` written from full review of baseline source and master prompt.
 
-## Files changed (phase 1)
-- Added `FEATURE-AUDIT.md`
-- Added `REQUIREMENTS-MATRIX.md`
-- Added `PROJECT-STATUS.md`
+## Phase 2 — Foundation (this commit)
+- `src/config.js` — feature flags (`FEATURES.admin=false`, `legacyEditor=false`), limits, currency catalog.
+- `src/core/date.js` — test clock (`pn2:clock` / `globalThis.__PN_TEST_CLOCK__`), Jalali↔Gregorian conversion, month grid, formatting, ICS builder.
+- `src/core/money.js` — amounts, ranges, unknown/zero/not-applicable, currency formatting, program budget separation, comparable amount (no FX).
+- `src/core/normalize.js` — Persian/Arabic/English normalization, tokenizing, safe URL, slug, Levenshtein.
+- `src/core/validate.js` — email, URL, ISO date, numbers in Persian/English digits, ranges, CSV safety.
+- `src/core/store.js` — versioned storage adapter (`pn2:state`), memory fallback, legacy `pn-*` migration, reactive `update()`, personal state model.
+- `src/core/i18n.js` — `t()` with fa/en locale files, `bi()`, `num()`.
+- `src/core/router.js` — hash routes `#/{fa|en}/…`, query serialization, language switch that keeps route and query.
+- `src/core/dom.js` — escaping, icons, accessible modal with focus trap/restore, toast/live region, confirm dialog, downloads, copy.
+- `src/data/` — catalogs (30 opportunity types, 16 support types, applicant/career/role/collab/language/research-type/status catalogs, 10 goals), 18 countries, discipline hierarchy, 23 fictional organizations, 24 candidate sources, 3 programmes, bilingual lexicon, 91 normalized records (77 opportunities incl. republished sample, 8 needs, 6 archive; 31 Iran-sponsored + 60 international; 6 source patterns).
+- `src/services/` — data services (Promise API + mock delay/error), bilingual search engine (exact ID/title/keyword/content/near, lexicon, suggestions, 10 sort modes, dedupe republished records), filter registry (all §15 groups, OR-in-group/AND-across, amount/deadline helpers), personal service (saved, folders, notes, checklist, compare, saved searches & alerts, notifications with dedupe, tasks, reminders, profile, follows, history, reports, suggestions, drafts, demo session, export/reset), rule-based eligibility simulator (evidence + reasons, never guarantees), recommendation service with reasons, share/export/ICS helpers.
+- Added `public/assets/ui-icons.js` (extra local icons).
 
-## Completed
-- Read master prompt (all 65 sections) and all baseline source files.
-- Feature inventory, defect list, architecture decision.
-- Requirement matrix with baseline/final status for 138 requirement rows.
+## Verified
+- `node` smoke of data (91 records load, derived statuses), search (TEST-01/02/03/04 pass in node), personal/eligibility/calendar/recommendation services run without errors.
 
-## Next phase (2 — FOUNDATION)
-- `src/core`: i18n, storage adapter (versioned, memory fallback), store, hash router, date module (Jalali + test clock), money module, normalization, DOM helpers.
-- Service layer with Promise-based mock services.
-- Keep old `pn-*` localStorage data via migration.
-- Isolate legacy admin code behind `FEATURES.admin=false`.
+## Next phase (3 — DESIGN SYSTEM)
+- CSS tokens + light/dark + components + responsive + RTL/LTR.
+- New app shell (`index.html`, `src/main.js`), header/footer/mobile nav, route renderer, page modules.
+- Locale dictionaries (`src/locales/fa.js`, `en.js`) for all UI strings; script to verify parity.
+- Preserve baseline admin code under `src/legacy/` with `FEATURES.admin=false`.
 
-## Architectural decisions
-- Stay on Vite + vanilla ES modules for offline `file://` capability and low payload.
-- Hash routes `#/{fa|en}/{route}` so every page is refreshable/shareable offline.
-- Bilingual data strings stored as `fa|en`; UI strings in `src/locales`.
-- Mock services return Promises; pages never read fixtures or storage directly.
+## Open decisions
+- Semantic search and live source ingestion are intentionally deferred (documented later).
+- Browser (Chromium) is not available in this VM; UI/visual tests will be recorded as Not Run honestly.

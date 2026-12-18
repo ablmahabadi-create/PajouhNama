@@ -1,7 +1,6 @@
-// Internationalisation layer. UI strings live in src/locales/{fa,en}.js;
-// bilingual data uses {fa, en} objects resolved by bi().
-import fa from "../locales/fa.js";
-import en from "../locales/en.js";
+// Internationalisation layer. UI strings live in src/locales/dict.js as
+// key -> [Persian, English]; bilingual data uses {fa, en} objects via bi().
+import dict from "../locales/dict.js";
 import { toFaDigits } from "./date.js";
 
 let lang = "fa";
@@ -20,17 +19,22 @@ export function setLang(next) {
 }
 
 export function t(key, vars) {
-  const dict = lang === "fa" ? fa : en;
-  let s = dict[key];
-  if (s == null) s = en[key] ?? fa[key] ?? key;
+  const e = dict[key];
+  let s;
+  if (e == null) s = key;
+  else s = lang === "fa" ? e[0] : e[1];
   if (vars && typeof s === "string") {
-    s = s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] != null ? String(vars[k]) : ""));
+    s = s.replace(/\{(\w+)\}/g, (_, k) => {
+      const v = vars[k];
+      if (v == null) return "";
+      return typeof v === "number" && lang === "fa" ? toFaDigits(v.toLocaleString("en-US")) : String(v);
+    });
   }
   return s;
 }
 
 export function hasKey(key) {
-  return key in fa || key in en;
+  return key in dict;
 }
 
 export function bi(value, l = lang) {
@@ -47,6 +51,12 @@ export function bi(value, l = lang) {
   return s;
 }
 
+// Translate a catalog label object ({fa, en}).
+export function labelOf(obj) {
+  if (obj == null) return "";
+  return typeof obj === "object" ? obj[lang] || obj.fa || obj.en || "" : String(obj);
+}
+
 export function num(n, l = lang) {
   const v = Number(n);
   if (!Number.isFinite(v)) return "—";
@@ -57,3 +67,6 @@ export function num(n, l = lang) {
 export function dir() {
   return lang === "fa" ? "rtl" : "ltr";
 }
+
+export const ALL_KEYS = Object.keys(dict);
+export { dict };

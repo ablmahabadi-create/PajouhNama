@@ -1,13 +1,14 @@
 import { defineConfig } from "vite";
 import { readFileSync } from "node:fs";
-// Classic bundle also works from file:// without a local server.
+// Classic IIFE bundle also works from file:// without a local server.
 export default defineConfig({
   base: "./",
+  publicDir: "public",
   build: {
     target: "es2022",
     lib: {
-      entry: "app.js",
-      name: "PajouhNama",
+      entry: "src/main.js",
+      name: "PajouhNamaApp",
       formats: ["iife"],
       fileName: () => "app.js",
     },
@@ -20,10 +21,7 @@ export default defineConfig({
         this.emitFile({
           type: "asset",
           fileName: "index.html",
-          source: readFileSync("index.html", "utf8").replace(
-            'type="module" src="app.js"',
-            'src="app.js"',
-          ),
+          source: readFileSync("index.html", "utf8").replace('type="module" src="src/main.js"', 'src="app.js"'),
         });
       },
     },

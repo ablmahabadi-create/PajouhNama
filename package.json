@@ -1,19 +1,47 @@
 {
   "name": "pajouhnama",
   "private": true,
-  "type": "module",
-  "version": "1.0.0",
-  "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
-  },
+  "version": "3.0.0",
   "engines": {
     "node": ">=22.12"
   },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "package:zip": "echo \"Use CI workflow to create PajouhNama-Frontend-v3.zip\""
+  },
+  "dependencies": {
+    "next": "15.1.0",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "next-intl": "3.26.0",
+    "react-hook-form": "7.54.0",
+    "zod": "3.24.0",
+    "@hookform/resolvers": "3.10.0",
+    "lucide-react": "0.468.0",
+    "clsx": "2.1.1",
+    "tailwind-merge": "2.6.0",
+    "zustand": "5.0.0"
+  },
   "devDependencies": {
-    "playwright-core": "^1.66.0",
-    "prettier": "^3.10.3",
-    "vite": "^8.4.4"
+    "@types/node": "22.12.0",
+    "@types/react": "19.0.0",
+    "@types/react-dom": "19.0.0",
+    "typescript": "5.7.0",
+    "eslint": "9.15.0",
+    "eslint-config-next": "15.1.0",
+    "prettier": "3.4.0",
+    "vitest": "2.1.8",
+    "@vitest/ui": "2.1.8",
+    "@testing-library/react": "16.1.0",
+    "@testing-library/jest-dom": "6.6.0",
+    "jsdom": "25.0.0",
+    "playwright": "1.49.0",
+    "axe-core": "4.10.0"
   }
 }

@@ -13,7 +13,7 @@ function Probe() {
       <button type="button" onClick={() => workspace.addNote("1", "Remember this")}>note</button>
       <button type="button" onClick={() => workspace.recordView("1")}>view</button>
       <button type="button" onClick={() => workspace.toggleWatch("1")}>watch</button>
-      <button type="button" onClick={() => workspace.saveSearch({ name: "Energy", q: "energy", filters: { q: "energy", collection: "all", countries: [], disciplines: [], types: [], sort: "relevance", dueFrom: "", dueTo: "" } })}>search</button>
+      <button type="button" onClick={() => workspace.saveSearch({ name: "Energy", q: "energy", filters: { q: "energy", collection: "all", countries: [], disciplines: [], types: [], sort: "relevance", dueFrom: "", dueTo: "", expand: false } })}>search</button>
       <button type="button" onClick={() => workspace.pushNotification({ type: "test", title: "Sample alert" })}>notify</button>
     </div>
   );
@@ -73,5 +73,27 @@ describe("WorkspaceProvider storage and migration", () => {
     render(<WorkspaceProvider locale="fa"><Probe /></WorkspaceProvider>);
     await waitFor(() => expect(screen.getByTestId("counts").textContent).toBe("true-0-0-0-0-0"));
     expect(storedState().personal.saved).toEqual({});
+  });
+
+  it("recovers from corrupt local storage without crashing (TEST-49)", async () => {
+    window.localStorage.setItem("pn2:state", "{not valid json");
+    window.localStorage.setItem("pn-saved", "[broken");
+    render(<WorkspaceProvider locale="fa"><Probe /></WorkspaceProvider>);
+    await waitFor(() => expect(screen.getByTestId("counts").textContent).toBe("true-0-0-0-0-0"));
+  });
+
+  it("migrates legacy keys non-destructively and stays idempotent on reload (TEST-62)", async () => {
+    window.localStorage.setItem("pn-saved", JSON.stringify(["1"]));
+    window.localStorage.setItem("pn-notes", JSON.stringify({ 1: "keep me" }));
+
+    const first = render(<WorkspaceProvider locale="fa"><Probe /></WorkspaceProvider>);
+    await waitFor(() => expect(screen.getByTestId("counts").textContent).toBe("true-1-0-1-0-0"));
+    first.unmount();
+
+    render(<WorkspaceProvider locale="fa"><Probe /></WorkspaceProvider>);
+    await waitFor(() => expect(screen.getByTestId("counts").textContent).toBe("true-1-0-1-0-0"));
+    const notes = storedState().personal.notes;
+    expect(Array.isArray(notes)).toBe(true);
+    expect(JSON.stringify(notes).match(/keep me/g)).toHaveLength(1);
   });
 });

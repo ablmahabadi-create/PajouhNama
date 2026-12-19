@@ -31,16 +31,55 @@ const SYNONYMS: Array<[string, string]> = [
   ["زیست‌فناوری", "biotechnology"],
 ];
 
-function queryVariants(query: string): string[] {
+// Near topics are related but distinct. They are shown only in a separate
+// "close topics" block, or included when the user opts into query expansion.
+const NEAR_SYNONYMS: Array<[string, string, string, string]> = [
+  ["تربیت دینی", "religious education", "تربیت اخلاقی", "moral education"],
+  ["هوش مصنوعی", "artificial intelligence", "یادگیری ماشین", "machine learning"],
+  ["انرژی تجدیدپذیر", "renewable energy", "تغییر اقلیم", "climate change"],
+];
+
+function matchesPhrase(normalizedQuery: string, fa: string, en: string): boolean {
+  const faNormalized = normalizeSearch(fa);
+  const enNormalized = normalizeSearch(en);
+  return (
+    Boolean(normalizedQuery) &&
+    (normalizedQuery.includes(faNormalized) || normalizedQuery.includes(enNormalized) ||
+      faNormalized.includes(normalizedQuery) || enNormalized.includes(normalizedQuery))
+  );
+}
+
+function nearVariants(query: string): string[] {
+  const normalized = normalizeSearch(query);
+  const variants = new Set<string>();
+  for (const [fa, en, nearFa, nearEn] of NEAR_SYNONYMS) {
+    if (matchesPhrase(normalized, fa, en)) {
+      variants.add(normalizeSearch(nearFa));
+      variants.add(normalizeSearch(nearEn));
+    } else if (matchesPhrase(normalized, nearFa, nearEn)) {
+      variants.add(normalizeSearch(fa));
+      variants.add(normalizeSearch(en));
+    }
+  }
+  return Array.from(variants).filter(Boolean);
+}
+
+function exactVariants(query: string): string[] {
   const normalized = normalizeSearch(query);
   const variants = new Set<string>([normalized]);
   for (const [fa, en] of SYNONYMS) {
-    const faNormalized = normalizeSearch(fa);
-    const enNormalized = normalizeSearch(en);
-    if (normalized.includes(faNormalized) || normalized.includes(enNormalized)) {
-      variants.add(faNormalized);
-      variants.add(enNormalized);
+    if (matchesPhrase(normalized, fa, en)) {
+      variants.add(normalizeSearch(fa));
+      variants.add(normalizeSearch(en));
     }
+  }
+  return Array.from(variants).filter(Boolean);
+}
+
+function queryVariants(query: string, expand = false): string[] {
+  const variants = new Set<string>(exactVariants(query));
+  if (expand) {
+    for (const variant of nearVariants(query)) variants.add(variant);
   }
   return Array.from(variants).filter(Boolean);
 }
@@ -75,9 +114,9 @@ function searchableText(item: Opportunity): string {
   );
 }
 
-function matchesQuery(item: Opportunity, query: string): number {
+function matchesQuery(item: Opportunity, query: string, expand = false): number {
   if (!query) return 1;
-  const variants = queryVariants(query);
+  const variants = queryVariants(query, expand);
   const haystack = searchableText(item);
   const matched = variants.some((variant) => haystack.includes(variant));
   if (!matched) return 0;
@@ -128,6 +167,7 @@ export function parseSearchFilters(
     sort: sort.success ? sort.data : "relevance",
     dueFrom: dueFrom.success ? dueFrom.data : "",
     dueTo: dueTo.success ? dueTo.data : "",
+    expand: one(params.expand) === "1" || one(params.expand).toLowerCase() === "true",
     page: page.success && typeof page.data === "number" ? page.data : 1,
     pageSize: pageSize.success && typeof pageSize.data === "number" ? Math.min(50, pageSize.data) : 12,
   };
@@ -171,6 +211,8 @@ function matchesType(item: Opportunity, types: string[]): boolean {
 
 function matchesDeadline(item: Opportunity, filters: SearchFilters): boolean {
   if (!filters.dueFrom && !filters.dueTo) return true;
+  // A reversed range is shown as an error and is never applied silently.
+  if (filters.dueFrom && filters.dueTo && filters.dueFrom > filters.dueTo) return true;
   if (!item.deadlineDate) return false;
   if (filters.dueFrom && item.deadlineDate < filters.dueFrom) return false;
   if (filters.dueTo && item.deadlineDate > filters.dueTo) return false;
@@ -214,7 +256,8 @@ function sortItems(items: Opportunity[], filters: SearchFilters): Opportunity[] 
       }
       case "relevance":
       default:
-        difference = matchesQuery(b, query) - matchesQuery(a, query);
+        difference =
+          matchesQuery(b, query, filters.expand) - matchesQuery(a, query, filters.expand);
         break;
     }
     return difference || compareText(a.id, b.id);
@@ -232,7 +275,7 @@ export function searchCatalog(
     if (!matchesDiscipline(item, filters.disciplines)) return false;
     if (!matchesType(item, filters.types)) return false;
     if (!matchesDeadline(item, filters)) return false;
-    return matchesQuery(item, filters.q) > 0;
+    return matchesQuery(item, filters.q, filters.expand) > 0;
   });
   const sorted = sortItems(filtered, filters);
   const total = sorted.length;
@@ -248,6 +291,36 @@ export function searchCatalog(
   };
 }
 
+/**
+ * Records that match only a near (related) topic. They are kept out of the
+ * main result list unless the user enables query expansion.
+ */
+export function nearMatches(
+  filters: SearchFilters,
+  records: Opportunity[] = catalogOpportunities,
+): Opportunity[] {
+  if (!filters.q) return [];
+  const near = nearVariants(filters.q);
+  if (!near.length) return [];
+  const exact = searchCatalog(
+    { ...filters, expand: false, page: 1, pageSize: Math.max(records.length, 1) },
+    records,
+  );
+  const exactIds = new Set(exact.items.map((item) => item.id));
+  const found: Opportunity[] = [];
+  for (const item of records) {
+    if (exactIds.has(item.id)) continue;
+    if (!matchesCollection(item, filters.collection)) continue;
+    if (!matchesCountry(item, filters.countries)) continue;
+    if (!matchesDiscipline(item, filters.disciplines)) continue;
+    if (!matchesType(item, filters.types)) continue;
+    if (!matchesDeadline(item, filters)) continue;
+    const haystack = searchableText(item);
+    if (near.some((variant) => haystack.includes(variant))) found.push(item);
+  }
+  return found.slice(0, 6);
+}
+
 export function searchSuggestions(query: string, limit = 5): string[] {
   const normalized = normalizeSearch(query);
   if (!normalized) return [];
@@ -258,5 +331,6 @@ export function searchSuggestions(query: string, limit = 5): string[] {
       suggestions.add(en);
     }
   }
+  for (const variant of nearVariants(query)) suggestions.add(variant);
   return Array.from(suggestions).slice(0, limit);
 }

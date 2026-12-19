@@ -1,7 +1,7 @@
 # PROJECT STATUS — PajouhNama Frontend v3
 
-Date: 2026-12-18
-Delivery branch: `arena/5f17119c-pajouhnama`
+Date: 2026-12-19
+Delivery branch: `freebuff/75648c20e3d045d3a3f239c1` (committed to `main` as asked)
 Base: `5dba98c12770752d5f82e695c92b165979152b01`
 Target: Next.js App Router + React 19 + TypeScript strict, Persian/English, Jalali date picker.
 
@@ -20,18 +20,21 @@ Integration and verification of the v3 refresh. The active application uses `src
 
 ## Verified checkpoints
 
+- 2026-12-19: `npm run lint`, `npm run typecheck` and `npm run build` (76 static pages) passed; Vitest **6 files / 46 tests passed**.
+- 2026-12-19: production HTML checks passed for close topics/expansion on `/fa/search`, the reversed-range alert and the `/en/calendar` pager/Today controls.
+- 2026-12-19: Playwright could not start in this sandbox (packaged Chromium protocol mismatch; downloaded Chromium lacks system libraries and there is no root). The 10/10 Playwright run, smoke PASS and 274-link crawl below are from the earlier 2026-12-18 environment and were **not** re-run after today's changes.
 - `npm run build`: passed; 76 static pages generated without the earlier autoprefixer warnings.
-- Vitest: **6 files / 41 tests passed**.
-- Playwright production run: **10/10 tests passed**.
-- Browser smoke: **PASS**.
-- Internal-link crawl: **274 unique paths checked; no broken links**.
-- Final local Lighthouse `/fa` run: performance 90, accessibility 100, best-practices 100, SEO 58. This is one local demo run, not a before/after or deployed-site benchmark.
+- Vitest: **6 files / 41 tests passed** (previous run).
+- Playwright production run: **10/10 tests passed** (previous run).
+- Browser smoke: **PASS** (previous run).
+- Internal-link crawl: **274 unique paths checked; no broken links** (previous run).
+- Final local Lighthouse `/fa` run: performance 90, accessibility 100, best-practices 100, SEO 58 (previous run). This is one local demo run, not a before/after or deployed-site benchmark.
 
 See `TEST-REPORT.md` and `PERFORMANCE-REPORT.md` for commands, environment and limitations.
 
 ## Open / not complete
 
-- The complete TEST-01–TEST-68 acceptance matrix has not been executed end to end; do not interpret the passing suites as full contract certification.
+- The complete TEST-01–TEST-68 acceptance matrix has not been executed end to end; do not interpret the passing suites as full contract certification. TEST-02 and TEST-49 are now PASS (unit); TEST-62 and TEST-65 stay PARTIAL.
 - Firefox/WebKit, full manual keyboard/screen-reader review, all dark-mode pages, all internal buttons, concurrent-session migration, quota/corrupt-storage scenarios and every performance/SEO acceptance case remain not run or only partially covered.
 - Backend, real authentication, admin/editorial workflows, live data ingestion and real notifications are deferred by the frontend-only scope.
 - The first two GitHub Actions runs failed in the production-server phase; the dev webServer had overwritten `.next`. CI now rebuilds production after E2E and uses a separate production port. A later run passed smoke/link checks but exposed an ignored `coverage` route in the clean-checkout ZIP; that is fixed and the clean-checkout package passes. Remote CI status is tracked on PR #1.
@@ -40,4 +43,4 @@ See `TEST-REPORT.md` and `PERFORMANCE-REPORT.md` for commands, environment and l
 
 ## Next exact step
 
-Commit and push this branch, open a pull request to `main` (the user explicitly requested the changes be placed on GitHub/main), merge it if repository permissions allow, and check the resulting CI run.
+Run `npm run test:e2e` and `npm run smoke` on a machine with a working Chromium to confirm the updated planner (Jalali-first picker), calendar pager and search close-topics flows, then check the GitHub Actions run on `main`. Continue the remaining TEST-05–TEST-68 PARTIAL/NOT RUN cases.

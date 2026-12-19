@@ -72,7 +72,7 @@ export function PlannerView({ items, locale, initialOpportunityId = "" }: { item
       <form onSubmit={submit} className="form-grid">
         <div className="field field-full"><label htmlFor="task-opportunity">{fa ? "فرصت" : "Opportunity"}</label><select id="task-opportunity" className="select" value={opportunityId} onChange={(event) => setOpportunityId(event.target.value)}><option value="">{fa ? "انتخاب کنید" : "Select"}</option>{items.map((item) => <option key={item.id} value={item.id}>{itemTitle(item, locale)}</option>)}</select></div>
         <div className="field field-full"><label htmlFor="task-title">{fa ? "عنوان وظیفه" : "Task title"}</label><input id="task-title" className="input" value={title} onChange={(event) => setTitle(event.target.value)} placeholder={fa ? "مثلاً مطالعه راهنما" : "e.g. Read the guidelines"} /></div>
-        <JalaliDatePicker label={fa ? "سررسید شخصی" : "Personal due date"} value={dueDate} onChange={setDueDate} locale={locale} calendar={fa ? "jalali" : "gregorian"} />
+        <JalaliDatePicker label={fa ? "سررسید شخصی" : "Personal due date"} value={dueDate} onChange={setDueDate} locale={locale} calendar="jalali" />
         <div className="field"><label htmlFor="task-priority">{fa ? "اولویت" : "Priority"}</label><select id="task-priority" className="select" value={priority} onChange={(event) => setPriority(event.target.value as PlannerTask["priority"])}><option value="low">{fa ? "کم" : "Low"}</option><option value="normal">{fa ? "عادی" : "Normal"}</option><option value="high">{fa ? "زیاد" : "High"}</option><option value="urgent">{fa ? "فوری" : "Urgent"}</option></select></div>
         {error && <p className="field-error field-full" role="alert">{error}</p>}
         <div className="form-actions field-full"><button className="button button-primary" type="submit">{fa ? "افزودن وظیفه" : "Add task"}</button></div>
@@ -105,6 +105,22 @@ export function CalendarView({ items, locale }: { items: Opportunity[]; locale: 
   ], [items, tasks, locale]);
   const grid = monthGrid(view.year, view.month, calendar);
   const selectedEvents = events.filter((event) => event.date === selectedDate);
+  const pageSize = 10;
+  const totalPages = Math.max(1, Math.ceil(events.length / pageSize));
+  const [listPage, setListPage] = React.useState(1);
+  const safePage = Math.min(listPage, totalPages);
+  const pagedEvents = events.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const goToday = () => {
+    const today = todayISO();
+    setSelectedDate(today);
+    if (calendar === "jalali") {
+      const jalali = isoToJalali(today);
+      if (jalali) setView({ year: jalali.jy, month: jalali.jm });
+    } else {
+      const [year, month] = today.split("-").map(Number);
+      setView({ year, month });
+    }
+  };
 
   const changeCalendar = (next: CalendarKind) => {
     setCalendar(next);
@@ -146,10 +162,10 @@ export function CalendarView({ items, locale }: { items: Opportunity[]; locale: 
   return <div className="container content-section">
     <div className="results-toolbar"><div className="calendar-switch"><button type="button" aria-pressed={calendar === "jalali"} onClick={() => changeCalendar("jalali")}>{fa ? "شمسی" : "Jalali"}</button><button type="button" aria-pressed={calendar === "gregorian"} onClick={() => changeCalendar("gregorian")}>{fa ? "میلادی" : "Gregorian"}</button></div><button type="button" className="button button-primary" onClick={exportCalendar}>{fa ? "دانلود ICS" : "Download ICS"}</button></div>
     <section className="panel">
-      <div className="date-picker-toolbar"><button type="button" onClick={() => moveMonth(-1)} aria-label={fa ? "ماه قبل" : "Previous month"}>‹</button><h2>{monthLabel(view.year, view.month, locale, calendar)}</h2><button type="button" onClick={() => moveMonth(1)} aria-label={fa ? "ماه بعد" : "Next month"}>›</button></div>
+      <div className="date-picker-toolbar"><button type="button" onClick={goToday}>{fa ? "امروز" : "Today"}</button><button type="button" onClick={() => moveMonth(-1)} aria-label={fa ? "ماه قبل" : "Previous month"}>‹</button><h2>{monthLabel(view.year, view.month, locale, calendar)}</h2><button type="button" onClick={() => moveMonth(1)} aria-label={fa ? "ماه بعد" : "Next month"}>›</button></div>
       <div className="calendar-grid" role="grid">{weekdayLabels(locale, calendar).map((day) => <span role="columnheader" key={day}>{day}</span>)}{grid.cells.map((cell, index) => cell ? <button type="button" role="gridcell" key={cell.iso} className={selectedDate === cell.iso ? "is-selected" : ""} aria-selected={selectedDate === cell.iso} onClick={() => setSelectedDate(cell.iso)}>{locale === "fa" ? cell.day.toLocaleString("fa-IR") : cell.day}{events.some((event) => event.date === cell.iso) && <span className="event-dot" aria-label={fa ? "رویداد دارد" : "Has events"} />}</button> : <span role="gridcell" key={`empty-${index}`} />)}</div>
     </section>
-    <div className="detail-layout" style={{ marginBlockStart: 20 }}><section className="panel"><h2>{fa ? "رویدادهای روز انتخابی" : "Events on selected day"}</h2><p>{formatLongDate(selectedDate, locale, calendar)}</p>{selectedEvents.length ? <ul>{selectedEvents.map((event) => <li key={event.uid}><strong>{event.title}</strong> — {event.kind === "official" ? (fa ? "مهلت رسمی نمونه" : "Sample official deadline") : (fa ? "وظیفه شخصی" : "Personal task")}</li>)}</ul> : <p>{fa ? "رویدادی در این روز نیست." : "No events on this day."}</p>}</section><section className="panel"><h2>{fa ? "همه رویدادها" : "All events"}</h2><p>{events.length} {fa ? "رویداد" : "events"}</p><ul>{events.slice(0, 20).map((event) => <li key={event.uid}>{formatShortDate(event.date, locale, calendar)} — {event.title}</li>)}</ul>{events.length > 20 && <p>{fa ? "برای دیدن همه رویدادها خروجی ICS بگیرید." : "Download the ICS file to see all events."}</p>}</section></div>
+    <div className="detail-layout" style={{ marginBlockStart: 20 }}><section className="panel"><h2>{fa ? "رویدادهای روز انتخابی" : "Events on selected day"}</h2><p>{formatLongDate(selectedDate, locale, calendar)}</p>{selectedEvents.length ? <ul>{selectedEvents.map((event) => <li key={event.uid}><strong>{event.title}</strong> — {event.kind === "official" ? (fa ? "مهلت رسمی نمونه" : "Sample official deadline") : (fa ? "وظیفه شخصی" : "Personal task")}</li>)}</ul> : <p>{fa ? "رویدادی در این روز نیست." : "No events on this day."}</p>}</section><section className="panel"><h2>{fa ? "همه رویدادها" : "All events"}</h2><p>{events.length} {fa ? "رویداد" : "events"} · {fa ? "صفحه" : "Page"} {safePage}/{totalPages}</p><ol start={(safePage - 1) * pageSize + 1}>{pagedEvents.map((event) => <li key={event.uid}>{formatShortDate(event.date, locale, calendar)} — {event.title}</li>)}</ol>{totalPages > 1 && <nav className="pagination" aria-label={fa ? "صفحه‌بندی رویدادها" : "Event pagination"}><button type="button" className="button button-ghost button-small" disabled={safePage <= 1} onClick={() => setListPage(safePage - 1)}>{fa ? "قبلی" : "Previous"}</button>{Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => <button type="button" key={page} className={page === safePage ? "button button-primary button-small" : "button button-ghost button-small"} aria-current={page === safePage ? "page" : undefined} onClick={() => setListPage(page)}>{locale === "fa" ? page.toLocaleString("fa-IR") : page}</button>)}<button type="button" className="button button-ghost button-small" disabled={safePage >= totalPages} onClick={() => setListPage(safePage + 1)}>{fa ? "بعدی" : "Next"}</button></nav>}</section></div>
   </div>;
 }
 

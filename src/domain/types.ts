@@ -289,6 +289,7 @@ export interface SearchFilters {
   sort: string;
   dueFrom: string;
   dueTo: string;
+  expand: boolean;
   page: number;
   pageSize: number;
 }

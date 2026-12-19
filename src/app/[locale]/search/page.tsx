@@ -6,7 +6,7 @@ import { JalaliDatePicker } from "@/components/jalali-date-picker";
 import { OpportunityGrid, PageHeader } from "@/components/ui";
 import { SaveSearchButton } from "@/components/workspace-extra";
 import { countries, disciplines, opportunities } from "@/domain/catalog";
-import { parseSearchFilters, searchCatalog } from "@/domain/search";
+import { nearMatches, parseSearchFilters, searchCatalog } from "@/domain/search";
 import { isLocale } from "@/i18n";
 
 type Params = Record<string, string | string[] | undefined>;
@@ -42,6 +42,20 @@ export default async function SearchPage({
   };
   const types = Array.from(new Set(opportunities.map((item) => item.opportunityType))).slice(0, 14);
   const reversedRange = Boolean(filters.dueFrom && filters.dueTo && filters.dueFrom > filters.dueTo);
+  const near = filters.q && !filters.expand ? nearMatches(filters) : [];
+  const expandHref = (() => {
+    const query = new URLSearchParams();
+    if (filters.q) query.set("q", filters.q);
+    if (filters.collection && filters.collection !== "all") query.set("collection", filters.collection);
+    filters.countries.forEach((code) => query.append("country", code));
+    filters.disciplines.forEach((id) => query.append("discipline", id));
+    filters.types.forEach((type) => query.append("type", type));
+    if (filters.dueFrom) query.set("dueFrom", filters.dueFrom);
+    if (filters.dueTo) query.set("dueTo", filters.dueTo);
+    if (filters.sort !== "relevance") query.set("sort", filters.sort);
+    query.set("expand", filters.expand ? "0" : "1");
+    return `${base}?${query.toString()}`;
+  })();
 
   return (
     <>
@@ -121,12 +135,55 @@ export default async function SearchPage({
             <button className="button button-outline button-small" type="submit">{fa ? "اعمال" : "Apply"}</button>
           </div>
           <SaveSearchButton locale={locale} filters={filters} />
+          {filters.q && (
+            <div className="search-expansion">
+              <Link className="button button-ghost button-small" href={expandHref}>
+                {filters.expand
+                  ? fa
+                    ? "غیرفعال کردن گسترش جست‌وجو (موضوعات نزدیک)"
+                    : "Turn off query expansion (close topics)"
+                  : fa
+                    ? "گسترش جست‌وجو به موضوعات نزدیک"
+                    : "Expand search to close topics"}
+              </Link>
+              {filters.expand && (
+                <p className="form-note">
+                  {fa
+                    ? "گسترش جست‌وجو فعال است؛ نتایج شامل موضوعات نزدیک هم می‌شوند."
+                    : "Query expansion is on; results also include close topics."}
+                </p>
+              )}
+            </div>
+          )}
           <OpportunityGrid
             items={result.items}
             locale={locale}
             emptyTitle={fa ? "نتیجه‌ای پیدا نشد" : "No results found"}
             emptyDescription={fa ? "عبارت یا فیلترها را تغییر دهید یا همه فیلترها را پاک کنید." : "Try changing the query or filters, or clear all filters."}
           />
+          {near.length > 0 && (
+            <section className="near-topics" aria-label={fa ? "موضوعات نزدیک" : "Close topics"}>
+              <div className="section-head">
+                <div>
+                  <h2>{fa ? "موضوعات نزدیک (خارج از تطبیق دقیق)" : "Close topics (not an exact match)"}</h2>
+                  <p>
+                    {fa
+                      ? "این موارد موضوع مرتبط دارند ولی تطبیق دقیق جست‌وجوی شما نیستند. برای دیدن آن‌ها در نتایج، گسترش جست‌وجو را فعال کنید."
+                      : "These items cover a related topic but are not an exact match. Turn on query expansion to include them in the results."}
+                  </p>
+                </div>
+              </div>
+              <ul className="near-topics-list">
+                {near.map((item) => (
+                  <li key={item.id}>
+                    <Link href={`/${locale}/${item.recordType === "need" ? "need" : "opportunities"}/${item.id}/${item.slug}`}>
+                      {locale === "fa" ? item.fa : item.en}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {result.totalPages > 1 && (
             <nav className="pagination" aria-label={fa ? "صفحه‌بندی نتایج" : "Results pagination"}>
               {result.page > 1 && <Link href={hrefWithPage(base, params, result.page - 1)}>{fa ? "قبلی" : "Previous"}</Link>}

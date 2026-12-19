@@ -7,7 +7,7 @@ Statuses are evidence-based and conservative. **PASS** means the named represent
 | Test | Scenario | Status | Evidence / remaining work |
 | --- | --- | --- | --- |
 | TEST-01 | Persian «تربیت دینی» retrieves Religious Education | PASS (unit) | Vitest bilingual-search test |
-| TEST-02 | Moral Education is not an exact match without expansion | NOT RUN | Specific acceptance scenario not automated |
+| TEST-02 | Moral Education is not an exact match without expansion | PASS (unit) | `nearMatches` and `searchCatalog` tests: «تربیت دینی» excludes Moral Education from exact results, lists it under close topics, and includes it only with `expand=1` |
 | TEST-03 | Exact official ID ranks its record first | PARTIAL | Stable ID unit tests; exact-query browser case remains |
 | TEST-04 | Arabic ي/ك Persian query equivalence | PARTIAL | Normalization unit test passes; full result equivalence remains |
 | TEST-05 | Multiple filters survive removing one filter | PARTIAL | Filter unit tests; combined UI scenario remains |
@@ -54,7 +54,7 @@ Statuses are evidence-based and conservative. **PASS** means the named represent
 | TEST-46 | Error-report form does not claim real sending | PASS (browser) | UI explicitly says saved in this browser |
 | TEST-47 | Link-suggestion and full opportunity forms are usable | PARTIAL | Representative forms tested; full flows remain |
 | TEST-48 | A submitted suggestion is not published as approved | PARTIAL | Local-only storage tested; publication absence review remains |
-| TEST-49 | Corrupt LocalStorage does not crash the app | NOT RUN | Corrupt-storage scenario not run |
+| TEST-49 | Corrupt LocalStorage does not crash the app | PASS (unit) | Workspace provider test recovers from broken `pn2:state` and `pn-*` JSON and becomes ready with empty state |
 | TEST-50 | Export and delete personal information | PARTIAL | Controls exist; complete export/delete scenario not tested |
 | TEST-51 | Keyboard-only search, filter and detail use | NOT RUN | Full keyboard-only acceptance run not performed |
 | TEST-52 | Dialog focus is managed correctly | PARTIAL | Date-picker Escape tested; every dialog not reviewed |
@@ -67,10 +67,10 @@ Statuses are evidence-based and conservative. **PASS** means the named represent
 | TEST-59 | Production build runs without JavaScript errors | PASS (browser) | Production build and Playwright/smoke pass |
 | TEST-60 | Final ZIP is extracted and extracted version retested | NOT RUN | Final package extraction/execution pending |
 | TEST-61 | Clean checkout, locked install, imports, lint, typecheck, tests and build | PARTIAL | Local checks pass; clean-checkout and actual CI run pending |
-| TEST-62 | Migration, rollback, quota, corrupt data and concurrent sessions | NOT RUN | Full migration matrix not run |
+| TEST-62 | Migration, rollback, quota, corrupt data and concurrent sessions | PARTIAL | Legacy key migration stays idempotent across reload (unit); quota, rollback and concurrent sessions remain not run |
 | TEST-63 | Jalali picker conversion, boundaries, digits, keyboard/touch and popup | PARTIAL | Unit/browser representative tests; full picker matrix remains |
 | TEST-64 | Fixed-clock dueFrom/dueTo real sample path | PARTIAL | Boundary unit tests; complete URL/language/back/refresh scenario remains |
-| TEST-65 | Planner/calendar grid, all events and ICS timing/DST | PARTIAL | Grid/ICS unit and planner browser tests; full matrix remains |
+| TEST-65 | Planner/calendar grid, all events and ICS timing/DST | PARTIAL | Grid/ICS unit, planner browser flow, paginated full event list with every event reachable and Today button; DST/exact-time zones remain |
 | TEST-66 | URL migration, HTTP statuses, no-JS content, SEO and sitemap | PARTIAL | Hash/404/metadata tests pass; 308/no-JS/full SEO cases remain |
 | TEST-67 | Performance regression with comparable baseline/trace | PARTIAL | One local Lighthouse run; no comparable baseline or deployed trace |
 | TEST-68 | Interaction parity, races, persistence and focus restoration | PARTIAL | Representative flows pass; rapid/race/focus matrix remains |

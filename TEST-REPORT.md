@@ -7,11 +7,13 @@ Environment: local Linux sandbox, Node.js v22.22.3, npm 10.9.8, Next.js producti
 
 | Command | Result | Notes |
 | --- | --- | --- |
-| `npm test` | **PASS — 6 files, 41 tests** | Domain, validation, catalog, date and workspace/date-picker component tests. |
+| `npm test` | **PASS — 6 files, 46 tests** | Domain, validation, catalog, date, near-topic/expansion and workspace/corrupt-storage/migration tests. |
 | `npm run typecheck` | **PASS** | TypeScript strict check. |
 | `npm run lint` | **PASS** | Active application and final extracted source both pass. |
-| `npm run build` | **PASS — 76 static pages** | Production App Router build. |
-| `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3001 npx playwright test` | **PASS — 10/10** | Production browser workflows, including compare/planner, forms, migration, SEO and axe. |
+| `npm run build` | **PASS — 76 static pages** | Production App Router build (latest run 2026-12-19 after the search/calendar/planner fixes). |
+| Production HTML checks (curl on `next start`) | **PASS** | `/fa/search?q=تربیت دینی` shows the close-topics block with «تربیت اخلاقی و شهروندی»; `expand=1` enables expansion; reversed range shows the alert; `/en/calendar` shows Today and the event pager. |
+| Playwright in the current sandbox | **BLOCKED (environment)** | The packaged Chromium is not protocol-compatible with Playwright here, and the Playwright-downloaded Chromium lacks system libraries (no root to install them). The earlier 10/10 result below was recorded before this change; the updated planner/calendar/search flows still need a browser run on a machine with working Chromium. |
+| `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3001 npx playwright test` | **PASS — 10/10 (earlier run)** | Production browser workflows, including compare/planner, forms, migration, SEO and axe. Not re-run after the 2026-12-19 changes because the sandbox browser could not start. |
 | `NEXT_BASE_URL=http://127.0.0.1:3001 npm run smoke` | **PASS** | Browser smoke flows without browser errors. |
 | `NEXT_BASE_URL=http://127.0.0.1:3001 node scripts/check-links.mjs` | **PASS — 274 paths** | Internal links crawled from 46 seed pages; no broken internal links. |
 | Extracted source ZIP: `npm ci`, lint, typecheck, unit tests and build | **PASS** | Fresh extraction, locked install, 41 tests and 76 static pages; active `src/` tree matches the archive. |

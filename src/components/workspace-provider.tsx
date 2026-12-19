@@ -173,6 +173,7 @@ function normalizeSavedSearch(value: unknown, index: number): SavedSearch | null
     sort: text(item.sort, text(query.sort, "relevance")) || "relevance",
     dueFrom: text(item.dueFrom),
     dueTo: text(item.dueTo),
+    expand: item.expand === true,
   };
   return {
     id: text(item.id, `search-${index + 1}`),

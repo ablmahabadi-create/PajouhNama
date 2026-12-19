@@ -24,6 +24,7 @@ function savedSearchHref(search: SavedSearch, locale: Locale): string {
   if (filters.sort && filters.sort !== "relevance") query.set("sort", filters.sort);
   if (filters.dueFrom) query.set("dueFrom", filters.dueFrom);
   if (filters.dueTo) query.set("dueTo", filters.dueTo);
+  if (filters.expand) query.set("expand", "1");
   const suffix = query.toString();
   return `/${locale}/search${suffix ? `?${suffix}` : ""}`;
 }
@@ -257,6 +258,7 @@ export function SaveSearchButton({ locale, filters }: { locale: Locale; filters:
       sort: filters.sort,
       dueFrom: filters.dueFrom,
       dueTo: filters.dueTo,
+      expand: filters.expand,
     };
     saveSearch({ name: name.trim(), q: filters.q, filters: rest });
     setName("");

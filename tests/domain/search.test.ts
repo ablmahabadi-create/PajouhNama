@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { opportunities } from "@/domain/catalog";
 import { addDays } from "@/domain/date";
-import { normalizeSearch, parseSearchFilters, searchCatalog, searchSuggestions } from "@/domain/search";
+import { nearMatches, normalizeSearch, parseSearchFilters, searchCatalog, searchSuggestions } from "@/domain/search";
 
 describe("normalizeSearch", () => {
   it("folds Persian/Arabic digits, Arabic letters and diacritics", () => {
@@ -25,6 +25,25 @@ describe("bilingual search", () => {
 
   it("returns suggestions without exposing private data", () => {
     expect(searchSuggestions("energy", 3).length).toBeLessThanOrEqual(3);
+  });
+
+  it("keeps Moral Education out of exact results and offers it as a close topic (TEST-02)", () => {
+    const filters = parseSearchFilters({ q: "تربیت دینی" });
+    const exact = searchCatalog(filters);
+    expect(exact.items.some((item) => /moral education/i.test(item.en))).toBe(false);
+    expect(exact.items.some((item) => /religious education/i.test(item.en))).toBe(true);
+
+    const near = nearMatches(filters);
+    expect(near.length).toBeGreaterThan(0);
+    expect(near.some((item) => /moral education/i.test(item.en))).toBe(true);
+    expect(near.some((item) => /religious education/i.test(item.en))).toBe(false);
+  });
+
+  it("includes close topics in results only when query expansion is enabled", () => {
+    const expanded = searchCatalog(parseSearchFilters({ q: "تربیت دینی", expand: "1" }));
+    expect(expanded.items.some((item) => /moral education/i.test(item.en))).toBe(true);
+    expect(parseSearchFilters({ q: "تربیت دینی", expand: "1" }).expand).toBe(true);
+    expect(parseSearchFilters({ q: "تربیت دینی" }).expand).toBe(false);
   });
 });
 
@@ -93,5 +112,12 @@ describe("URL boundary validation", () => {
   it("accepts valid ISO dates and rejects over-long queries", () => {
     expect(parseSearchFilters({ dueFrom: "2025-03-21" }).dueFrom).toBe("2025-03-21");
     expect(parseSearchFilters({ q: "x".repeat(500) }).q).toBe("");
+  });
+
+  it("does not silently apply a reversed deadline range", () => {
+    const reversed = parseSearchFilters({ dueFrom: "2025-04-01", dueTo: "2025-03-01" });
+    const all = searchCatalog(parseSearchFilters({ pageSize: "50" }));
+    const applied = searchCatalog({ ...reversed, pageSize: 50 });
+    expect(applied.total).toBe(all.total);
   });
 });

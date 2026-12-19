@@ -109,11 +109,12 @@ test("planner accepts Jalali and Gregorian dates and calendar exports ICS", asyn
   const id = enPath.split("/")[3];
   await page.goto(`/en/planner?opportunity=${id}`);
   await page.getByLabel("Task title").fill("Read the sample guidelines");
-  await page.locator(".date-input-row input").fill("2026-03-21");
+  // The shared date picker defaults to the Jalali calendar in both locales.
+  await page.locator(".date-input-row input").fill("1405/01/01");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Add task" }).click();
   await expect(page.getByText("Read the sample guidelines")).toBeVisible();
-  await expect(page.locator(".task-row", { hasText: "Read the sample guidelines" })).toContainText(/2026[-\/]03[-\/]21/);
+  await expect(page.locator(".task-row", { hasText: "Read the sample guidelines" })).toContainText("1405/01/01");
 
   await page.goto("/en/calendar");
   await expect(page.locator(".calendar-grid").first()).toBeVisible();

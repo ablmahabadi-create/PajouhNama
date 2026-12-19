@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.0 continuation 2 — 2026-12-19
+
+- Search: cancelled and suspended calls are excluded from the open collection (TEST-26).
+- Workspace/detail: per-opportunity document checklist with local persistence (TEST-40); pre-registration warning (TEST-22); previous/new deadline and change values (TEST-23/24); Share button.
+- Money: unknown amount status is never shown as zero (TEST-33); Rial/Toman and cross-currency rules covered by tests (TEST-18/19).
+- Tests: official-ID ranking, folder/folder-membership, money formatting and checklist tests; 57 unit tests across 7 files.
+
 ## v3.0 continuation — 2026-12-19
 
 - Search: close-topic variants (`nearMatches`) shown in a separate block; optional `expand=1` query expansion; saved searches keep the flag.

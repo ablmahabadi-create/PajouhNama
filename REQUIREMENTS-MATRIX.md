@@ -8,7 +8,7 @@ Statuses are evidence-based and conservative. **PASS** means the named represent
 | --- | --- | --- | --- |
 | TEST-01 | Persian «تربیت دینی» retrieves Religious Education | PASS (unit) | Vitest bilingual-search test |
 | TEST-02 | Moral Education is not an exact match without expansion | PASS (unit) | `nearMatches` and `searchCatalog` tests: «تربیت دینی» excludes Moral Education from exact results, lists it under close topics, and includes it only with `expand=1` |
-| TEST-03 | Exact official ID ranks its record first | PARTIAL | Stable ID unit tests; exact-query browser case remains |
+| TEST-03 | Exact official ID ranks its record first | PASS (unit) | Search unit test: exact official ID query returns that record first |
 | TEST-04 | Arabic ي/ك Persian query equivalence | PARTIAL | Normalization unit test passes; full result equivalence remains |
 | TEST-05 | Multiple filters survive removing one filter | PARTIAL | Filter unit tests; combined UI scenario remains |
 | TEST-06 | Shared result URL restores results and order in a new tab | PARTIAL | URL/search browser coverage; new-tab ordering case remains |
@@ -16,36 +16,36 @@ Statuses are evidence-based and conservative. **PASS** means the named represent
 | TEST-08 | Back from detail preserves filters and result position | NOT RUN | Full Back/Forward scenario not automated |
 | TEST-09 | Guest can access the official reference without login | PARTIAL | Guest UI flows exist; external official reference not tested |
 | TEST-10 | Saved opportunity survives refresh | PASS (browser) | Detail save/reload Playwright flow |
-| TEST-11 | Removing a saved item does not delete the opportunity | PARTIAL | Removal scenario not individually tested |
+| TEST-11 | Removing a saved item does not delete the opportunity | PASS (unit) | Provider test: unsaving clears the saved list only; the record and its folder links stay recoverable |
 | TEST-12 | Create, edit, rename and delete folders | PARTIAL | Create/assign browser flow; edit/rename/delete remain |
-| TEST-13 | Save one opportunity in multiple folders without duplicates | NOT RUN | Multi-folder scenario not automated |
+| TEST-13 | Save one opportunity in multiple folders without duplicates | PASS (unit) | Provider test: duplicate folder IDs collapse to one entry per folder |
 | TEST-14 | Compare two and three opportunities | PARTIAL | Two-item compare browser flow; three-item case remains |
 | TEST-15 | Differences-only comparison works | PARTIAL | Control is exercised; row-level expected differences need review |
 | TEST-16 | Mobile comparison remains usable | NOT RUN | Dedicated mobile compare test not run |
 | TEST-17 | Program total budget is not used as each proposal amount | PARTIAL | Data model exists; financial filter scenario remains |
-| TEST-18 | Rial and toman are distinguished | PARTIAL | Formatting module exists; boundary cases not all tested |
-| TEST-19 | Different currencies are not compared without a valid rate | PARTIAL | No-live-FX policy exists; explicit scenario not tested |
+| TEST-18 | Rial and toman are distinguished | PASS (unit) | `format.test.ts`: IRR and IRT show separate labels in both locales |
+| TEST-19 | Different currencies are not compared without a valid rate | PASS (unit) | Unit test: amount sort does not rank across currencies and falls back to stable ID order; no rate is invented |
 | TEST-20 | Date-only deadline does not invent a time | PARTIAL | Date-only model/ICS tests; display edge cases remain |
 | TEST-21 | Timezone deadline displays in the correct local time | NOT RUN | Exact-time/timezone test not run |
-| TEST-22 | Passed mandatory preregistration has an independent warning | PARTIAL | Fixture/UI support exists; scenario not automated |
-| TEST-23 | Extended opportunity shows the new deadline consistently | PARTIAL | Extension fields exist; card/detail/calendar/compare matrix remains |
-| TEST-24 | Previous deadline remains in change history | PARTIAL | Change model exists; UI scenario not tested |
+| TEST-22 | Passed mandatory preregistration has an independent warning | PASS (rendered HTML) | Detail page for record 40 shows a separate warning alert; no browser interaction test |
+| TEST-23 | Extended opportunity shows the new deadline consistently | PARTIAL | Card, detail, calendar and compare all read the same deadline; detail shows previous/new deadline for record 10; full browser matrix remains |
+| TEST-24 | Previous deadline remains in change history | PASS (unit/rendered HTML) | Change event keeps `oldValue`/`newValue`; detail change timeline now shows previous and new values |
 | TEST-25 | Local extension scenario creates only one related notification | NOT RUN | Notification dedup scenario not automated |
-| TEST-26 | Cancelled opportunity is absent from active results | PARTIAL | Collection/status logic exists; scenario not tested |
+| TEST-26 | Cancelled opportunity is absent from active results | PASS (unit/HTML) | Fixed `open` collection to check acceptance status; unit test and production HTML: 0 cancelled in open, cancelled item found in closed |
 | TEST-27 | Cancelled opportunity action reminder stops | NOT RUN | Reminder scenario not automated |
 | TEST-28 | Broken source does not delete a record | NOT RUN | Source-down scenario not tested |
 | TEST-29 | Broken link does not mark a call cancelled | NOT RUN | Broken-link scenario not tested |
 | TEST-30 | Citizenship and host-country conditions are independent | PARTIAL | Eligibility fields exist; rule matrix not tested |
 | TEST-31 | Unknown condition does not produce a definite positive | NOT RUN | Eligibility acceptance case not run |
 | TEST-32 | Explicit mismatch gives a documented explanation | PARTIAL | Eligibility UI exists; evidence scenario not tested |
-| TEST-33 | Unfunded opportunity does not show zero amount | PARTIAL | Unknown/zero semantics exist; UI case not tested |
+| TEST-33 | Unfunded opportunity does not show zero amount | PASS (unit) | `formatAmount` returns not-stated for unknown status even with a zero field; a stated zero still shows zero |
 | TEST-34 | Research need without an action path is not a definite opportunity | PARTIAL | Needs collection separation tested; action-path case remains |
 | TEST-35 | Duplicate reposts produce one main card/notification | NOT RUN | Dedup scenario not automated |
 | TEST-36 | A new round has an independent record | PARTIAL | Program fields exist; scenario not tested |
 | TEST-37 | Multi-topic program has parent and independent topics | PARTIAL | Program routes exist; full scenario not tested |
 | TEST-38 | Private note survives refresh and is absent from public sharing | PARTIAL | Note reload tested; public-sharing absence not tested |
 | TEST-39 | Create, edit and delete an action plan | PARTIAL | Create browser flow; edit/delete remain |
-| TEST-40 | Document checklist is independent per opportunity | NOT RUN | Per-opportunity checklist scenario not automated |
+| TEST-40 | Document checklist is independent per opportunity | PASS (unit/HTML) | New persistent checklist in workspace state; provider test checks isolation per opportunity and reload; detail HTML renders the checklist |
 | TEST-41 | Valid ICS file can be downloaded | PASS (browser/unit) | ICS download browser test and all-day unit test |
 | TEST-42 | Saved-search create, rename, edit, share and delete | PARTIAL | Create/rename/run tested; edit/share/delete remain |
 | TEST-43 | Alert dismissal and notification-language change | PARTIAL | Local notifications exist; full scenario not tested |

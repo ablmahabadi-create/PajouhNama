@@ -55,6 +55,8 @@ function number(value: number, locale: Locale): string {
 export function formatAmount(item: Opportunity, locale: Locale): string {
   const unknown = locale === "fa" ? "اعلام نشده" : "Not stated";
   if (item.amountStatus === "not-applicable") return locale === "fa" ? "غیرقابل اعمال" : "Not applicable";
+  // An unknown amount is never shown as zero, even if a stray zero exists.
+  if (item.amountStatus === "unknown") return unknown;
   const currency = item.currency ? CURRENCY_NAMES[item.currency]?.[locale] || item.currency : "";
   const fixed = item.fixedAmount;
   const min = item.minAmount;

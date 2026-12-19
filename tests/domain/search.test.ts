@@ -121,3 +121,31 @@ describe("URL boundary validation", () => {
     expect(applied.total).toBe(all.total);
   });
 });
+
+describe("collection, ranking and currency rules", () => {
+  it("keeps cancelled and suspended calls out of open results (TEST-26)", () => {
+    const cancelled = opportunities.filter((item) => item.acceptanceStatus === "cancelled");
+    expect(cancelled.length).toBeGreaterThan(0);
+    const open = searchCatalog(parseSearchFilters({ collection: "open", pageSize: "50" }));
+    expect(open.items.length).toBeGreaterThan(0);
+    expect(open.items.some((item) => item.acceptanceStatus === "cancelled")).toBe(false);
+    expect(open.items.some((item) => item.acceptanceStatus === "suspended")).toBe(false);
+    const closed = searchCatalog(parseSearchFilters({ collection: "closed", pageSize: "50" }));
+    expect(closed.items.some((item) => item.acceptanceStatus === "cancelled")).toBe(true);
+  });
+
+  it("ranks the exact official ID first (TEST-03)", () => {
+    const target = opportunities.find((item) => item.officialId.length > 3)!;
+    const result = searchCatalog(parseSearchFilters({ q: target.officialId }));
+    expect(result.total).toBeGreaterThan(0);
+    expect(result.items[0].id).toBe(target.id);
+  });
+
+  it("does not rank funding across different currencies as a single winner (TEST-19)", () => {
+    const currencies = new Set(opportunities.map((item) => item.currency).filter(Boolean));
+    expect(currencies.size).toBeGreaterThan(1);
+    const sorted = searchCatalog(parseSearchFilters({ sort: "amountDesc", pageSize: "50" }));
+    const ids = sorted.items.map((item) => item.id);
+    expect(ids).toEqual([...ids].sort((a, b) => a.localeCompare(b)));
+  });
+});

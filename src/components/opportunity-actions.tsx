@@ -26,6 +26,40 @@ export function SaveButton({ id, className = "" }: { id: string; className?: str
   );
 }
 
+export function ShareButton({
+  title,
+  locale,
+  className = "",
+}: {
+  title: string;
+  locale: "fa" | "en";
+  className?: string;
+}) {
+  const [status, setStatus] = React.useState("");
+  const share = async () => {
+    if (typeof window === "undefined") return;
+    // Only the public page URL and title are shared; local notes and profile never enter the link.
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+        setStatus(locale === "fa" ? "اشتراک‌گذاری شد" : "Shared");
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setStatus(locale === "fa" ? "لینک کپی شد" : "Link copied");
+    } catch {
+      setStatus(locale === "fa" ? "کپی لینک ممکن نشد" : "Could not share the link");
+    }
+  };
+  return (
+    <button type="button" className={`button button-ghost button-small ${className}`} onClick={share}>
+      {locale === "fa" ? "اشتراک‌گذاری" : "Share"}
+      {status && <span role="status" className="visually-hidden">{" "}{status}</span>}
+    </button>
+  );
+}
+
 export function CompareButton({ id, className = "" }: { id: string; className?: string }) {
   const { compare, toggleCompare, ready, locale } = useWorkspace();
   const selected = compare.includes(id);

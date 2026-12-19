@@ -278,6 +278,8 @@ export interface WorkspaceState {
   watchlist: string[];
   notifications: AppNotification[];
   history: HistoryEntry[];
+  /** Per-opportunity document checklist: { [opportunityId]: { [documentId]: true } } */
+  documentChecklist: Record<string, Record<string, boolean>>;
 }
 
 export interface SearchFilters {

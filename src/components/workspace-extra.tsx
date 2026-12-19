@@ -29,6 +29,44 @@ function savedSearchHref(search: SavedSearch, locale: Locale): string {
   return `/${locale}/search${suffix ? `?${suffix}` : ""}`;
 }
 
+export function DocumentChecklist({ item, locale }: { item: Opportunity; locale: Locale }) {
+  const { documentChecklist, toggleDocumentChecklist, ready } = useWorkspace();
+  const fa = locale === "fa";
+  const done = documentChecklist[item.id] || {};
+  const documents = item.documents || [];
+  const doneCount = documents.filter((document) => done[document.id]).length;
+  return (
+    <div>
+      <p role="status">
+        {fa
+          ? `${doneCount.toLocaleString("fa-IR")} از ${documents.length.toLocaleString("fa-IR")} مدرک آماده شده است.`
+          : `${doneCount} of ${documents.length} documents are ready.`}
+      </p>
+      <ul className="document-checklist">
+        {documents.map((document) => (
+          <li key={document.id}>
+            <label>
+              <input
+                type="checkbox"
+                checked={Boolean(done[document.id])}
+                disabled={!ready}
+                onChange={() => toggleDocumentChecklist(item.id, document.id)}
+              />{" "}
+              <strong>{label(document.name, locale)}</strong> — {document.mandatory ? (fa ? "الزامی" : "Required") : (fa ? "اختیاری" : "Optional")}
+              {document.format ? ` · ${document.format}` : ""}
+            </label>
+          </li>
+        ))}
+      </ul>
+      <p className="form-note">
+        {fa
+          ? "وضعیت آماده‌سازی مدارک فقط برای همین فرصت و در همین مرورگر ذخیره می‌شود."
+          : "Document readiness is saved only for this opportunity and only in this browser."}
+      </p>
+    </div>
+  );
+}
+
 export function PersonalOpportunityActions({ item, locale }: { item: Opportunity; locale: Locale }) {
   const {
     folders,

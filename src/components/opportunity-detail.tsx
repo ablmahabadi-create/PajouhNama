@@ -3,8 +3,8 @@ import { countryByCode, label, organizationPath, relatedOpportunities } from "@/
 import { formatAmount, formatStatus, formatType } from "@/domain/format";
 import { formatLongDate, formatShortDate } from "@/domain/date";
 import type { ChangeEvent, Locale, Opportunity } from "@/domain/types";
-import { CompareButton, SaveButton } from "./opportunity-actions";
-import { PersonalOpportunityActions } from "./workspace-extra";
+import { CompareButton, SaveButton, ShareButton } from "./opportunity-actions";
+import { DocumentChecklist, PersonalOpportunityActions } from "./workspace-extra";
 import { Breadcrumbs, OpportunityGrid } from "./ui";
 
 function safeHttp(value: string | undefined): string | null {
@@ -45,6 +45,8 @@ export function OpportunityDetail({ item, locale }: { item: Opportunity; locale:
             <span className={`status-badge status-${item.acceptanceStatus}`}>{formatStatus(item.acceptanceStatus, locale)}</span>
             <span className="type-badge">{formatType(item.opportunityType, locale)}</span>
             <span className="type-badge">{fa ? "داده فرضی" : "Fictional demo data"}</span>
+            {item.isExtended && <span className="type-badge">{fa ? "تمدیدشده" : "Extended"}</span>}
+            {item.hasAmendment && <span className="type-badge">{fa ? "دارای اصلاحیه" : "Has amendment"}</span>}
           </div>
           <h1>{title}</h1>
           <p className="lead">{label(item.summary, locale)}</p>
@@ -52,11 +54,26 @@ export function OpportunityDetail({ item, locale }: { item: Opportunity; locale:
           <div className="detail-actions">
             <SaveButton id={item.id} />
             <CompareButton id={item.id} />
+            <ShareButton title={title} locale={locale} />
             <Link className="button button-outline" href={`/${locale}/planner?opportunity=${item.id}`}>{fa ? "افزودن به برنامه‌ریز" : "Add to planner"}</Link>
             <Link className="button button-outline" href={`/${locale}/calendar?opportunity=${item.id}`}>{fa ? "افزودن به تقویم" : "Add to calendar"}</Link>
             {applicationUrl ? <a className="button button-primary" href={applicationUrl} target="_blank" rel="noopener noreferrer">{fa ? "باز کردن مسیر اقدام نمونه" : "Open sample application path"}</a> : <span className="button button-ghost" aria-disabled="true">{fa ? "مسیر اقدام اعلام نشده" : "Application path not stated"}</span>}
             {sourceUrl && <a className="button button-ghost" href={sourceUrl} target="_blank" rel="noopener noreferrer">{fa ? "منبع نمونه" : "Sample source"}</a>}
           </div>
+          {item.mandatoryPreRegistrationPassed && (
+            <p className="field-error" role="alert">
+              {fa
+                ? "هشدار: پیش‌ثبت‌نام اجباری این فراخوان گذشته است. حتی با باز بودن مهلت پیشنهاد کامل، امکان اقدام جدید ممکن است وجود نداشته باشد."
+                : "Warning: the mandatory pre-registration for this call has passed. Even if the full proposal deadline is still open, a new application may not be possible."}
+            </p>
+          )}
+          {item.isExtended && item.previousDeadlineDate && (
+            <p className="form-note">
+              {fa
+                ? `مهلت قبلی: ${formatShortDate(item.previousDeadlineDate, locale)} · مهلت جدید: ${formatShortDate(item.deadlineDate, locale)}${item.extensionDate ? ` · تاریخ اصلاحیه: ${formatShortDate(item.extensionDate, locale)}` : ""}`
+                : `Previous deadline: ${formatShortDate(item.previousDeadlineDate, locale)} · New deadline: ${formatShortDate(item.deadlineDate, locale)}${item.extensionDate ? ` · Extended on: ${formatShortDate(item.extensionDate, locale)}` : ""}`}
+            </p>
+          )}
           {!applicationUrl && <p className="form-note">{fa ? "این رکورد نمونه مسیر قطعی برای اقدام ندارد؛ مشاهده آن به منزله واجد شرایط بودن نیست." : "This sample record has no definitive application path; viewing it does not establish eligibility."}</p>}
         </div>
       </header>
@@ -102,7 +119,7 @@ export function OpportunityDetail({ item, locale }: { item: Opportunity; locale:
           </section>
           <section className="panel">
             <h2>{fa ? "مدارک موردنیاز" : "Required documents"}</h2>
-            {item.documents?.length ? <ul>{item.documents.map((document) => <li key={document.id}><strong>{label(document.name, locale)}</strong> — {document.mandatory ? (fa ? "الزامی" : "Required") : (fa ? "اختیاری" : "Optional")}{document.url ? ` · ${document.format || "document"}` : ""}</li>)}</ul> : <p>{fa ? "فهرست مدارک اعلام نشده" : "Document list not stated"}</p>}
+            {item.documents?.length ? <DocumentChecklist item={item} locale={locale} /> : <p>{fa ? "فهرست مدارک اعلام نشده" : "Document list not stated"}</p>}
           </section>
           <section className="panel">
             <h2>{fa ? "مراحل اقدام" : "Application steps"}</h2>
@@ -111,7 +128,7 @@ export function OpportunityDetail({ item, locale }: { item: Opportunity; locale:
           </section>
           <section className="panel">
             <h2>{fa ? "تاریخچه تغییرات نمونه" : "Sample change history"}</h2>
-            {item.changes?.length ? <ul className="timeline">{item.changes.map((change) => <li key={change.id}><time>{change.occurredAt ? formatShortDate(change.occurredAt, locale) : "—"}</time><strong>{change.eventType}</strong>{changeDescription(change.description, locale) && <p>{changeDescription(change.description, locale)}</p>}</li>)}</ul> : <p>—</p>}
+            {item.changes?.length ? <ul className="timeline">{item.changes.map((change) => <li key={change.id}><time>{change.occurredAt ? formatShortDate(change.occurredAt, locale) : "—"}</time><strong>{formatType(change.eventType, locale) !== change.eventType ? formatType(change.eventType, locale) : change.eventType}</strong>{change.changedField && <span> · {change.changedField}</span>}{(change.oldValue !== undefined && change.oldValue !== null) || (change.newValue !== undefined && change.newValue !== null) ? <p>{fa ? "مقدار قبلی" : "Previous"}: {String(change.oldValue ?? "—")} → {fa ? "مقدار جدید" : "New"}: {String(change.newValue ?? "—")}</p> : null}{changeDescription(change.description, locale) && <p>{changeDescription(change.description, locale)}</p>}</li>)}</ul> : <p>—</p>}
           </section>
         </div>
         <aside className="detail-sidebar">

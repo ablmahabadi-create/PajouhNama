@@ -46,6 +46,7 @@ interface WorkspaceContextValue extends WorkspaceState {
   pushNotification: (input: { type: string; title: string; body?: string; opportunityId?: string; important?: boolean }) => void;
   recordView: (opportunityId: string) => void;
   clearHistory: () => void;
+  toggleDocumentChecklist: (opportunityId: string, documentId: string) => void;
   exportData: () => void;
   clearData: () => void;
 }
@@ -74,6 +75,7 @@ const defaultState: WorkspaceState = {
   watchlist: [],
   notifications: [],
   history: [],
+  documentChecklist: {},
 };
 
 function record(value: unknown): UnknownRecord {
@@ -310,6 +312,24 @@ function readWorkspace(): WorkspaceState {
     const notifications = Array.isArray(personal.notifications)
       ? personal.notifications.map(normalizeNotification)
       : [];
+    const documentChecklist: Record<string, Record<string, boolean>> = {};
+    const readChecklist = (value: unknown): Record<string, boolean> => {
+      const result: Record<string, boolean> = {};
+      for (const [documentId, done] of Object.entries(record(value))) {
+        if (done === true) result[documentId] = true;
+      }
+      return result;
+    };
+    for (const [opportunityId, value] of Object.entries(record(personal.documentChecklist))) {
+      const entries = readChecklist(value);
+      if (Object.keys(entries).length) documentChecklist[opportunityId] = entries;
+    }
+    for (const [opportunityId, value] of Object.entries(savedMap)) {
+      const entries = readChecklist(record(value).documentChecklist);
+      if (Object.keys(entries).length && !documentChecklist[opportunityId]) {
+        documentChecklist[opportunityId] = entries;
+      }
+    }
 
     return {
       saved: Array.from(new Set(savedIds)),
@@ -331,6 +351,7 @@ function readWorkspace(): WorkspaceState {
       watchlist,
       notifications,
       history,
+      documentChecklist,
     };
   } catch {
     return fallback;
@@ -367,6 +388,7 @@ function persistWorkspace(state: WorkspaceState, locale: Locale): void {
             folderIds: state.folderMembership[id] || [],
             notes: state.notes.filter((note) => note.opportunityId === id),
             isCompared: state.compare.includes(id),
+            documentChecklist: state.documentChecklist[id] || {},
             savedAt: text(previous.savedAt, isoNow().slice(0, 10)),
             updatedAt: isoNow(),
           },
@@ -391,6 +413,7 @@ function persistWorkspace(state: WorkspaceState, locale: Locale): void {
         notes: state.notes,
         savedSearches: state.savedSearches,
         notifications: state.notifications,
+        documentChecklist: state.documentChecklist,
         tasks: state.tasks,
         follows,
         history: { ...record(personal.history), views: state.history.map((entry) => ({ id: entry.opportunityId, at: entry.viewedAt })) },
@@ -631,6 +654,16 @@ export function WorkspaceProvider({ locale, children }: { locale: Locale; childr
           ].slice(0, 50),
         })),
       clearHistory: () => setState((current) => ({ ...current, history: [] })),
+      toggleDocumentChecklist: (opportunityId, documentId) =>
+        setState((current) => {
+          const checklist = { ...(current.documentChecklist[opportunityId] || {}) };
+          if (checklist[documentId]) delete checklist[documentId];
+          else checklist[documentId] = true;
+          const next = { ...current.documentChecklist };
+          if (Object.keys(checklist).length) next[opportunityId] = checklist;
+          else delete next[opportunityId];
+          return { ...current, documentChecklist: next };
+        }),
       exportData: () => downloadJSON(state),
       clearData: () => {
         if (typeof window !== "undefined") {

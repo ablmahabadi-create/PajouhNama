@@ -177,7 +177,14 @@ function matchesCollection(item: Opportunity, collection: string): boolean {
   if (!collection || collection === "all") return true;
   if (collection === "needs") return item.recordType === "need";
   if (collection === "archive") return item.recordType === "archive";
-  if (collection === "open") return ["open", "rolling", "upcoming"].includes(item.collection);
+  if (collection === "open") {
+    // Cancelled and suspended calls are not active results (TEST-26).
+    return (
+      item.recordType !== "need" &&
+      item.recordType !== "archive" &&
+      ["open", "rolling", "upcoming"].includes(item.acceptanceStatus)
+    );
+  }
   if (collection === "closed") {
     return ["closed", "cancelled", "suspended"].includes(item.acceptanceStatus) || item.collection === "closed";
   }

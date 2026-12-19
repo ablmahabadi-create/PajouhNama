@@ -1,40 +1,76 @@
-# پژوه‌نما | PajouhNama
+# PajouhNama / پژوه‌نما
 
-وب‌اپ استاتیک دوزبانه (فارسی/انگلیسی) برای کشف فرصت‌های پژوهشی: گرنت، نیاز پژوهشی، پسادکتری و پایان‌نامه در ۹ کشور.
-A bilingual (Persian/English) static web app for discovering research opportunities: grants, research needs, postdoc positions and thesis topics across 9 countries.
+A bilingual (Persian/English) research-opportunity discovery frontend built with Next.js App Router, React and TypeScript. The active application is under `src/app/`; the older vanilla/offline files are reference material only.
 
-## اجرای سریع | Quick start
+> **Demo status:** all catalog records and submissions are fictional/local demo data. This is a frontend-only delivery, not a production service with authentication, a database, live sources or an admin panel.
 
-- **بدون نصب | No install:** پوشهٔ `dist/` را روی هر میزبان استاتیک قرار دهید؛ برای مشاهدهٔ آفلاین `dist/index.html` را در مرورگر باز کنید. / Serve the `dist/` folder on any static host, or open `dist/index.html` directly for offline use.
-- **توسعه | Development:** به Node.js ≥ 22.12 نیاز دارد. / Requires Node.js ≥ 22.12.
+## Quick start
+
+Requirements: Node.js **22.12 or newer** and npm.
 
 ```sh
 npm ci
-npm run dev      # سرور توسعه | dev server
-npm run build    # ساخت در dist/ | build into dist/
+npm run dev
 ```
 
-## ساختار | Structure
+Open the local Next.js server in a browser. The localized routes are `/fa` and `/en`.
 
-| مسیر | Path | توضیح | Description |
-| --- | --- | --- | --- |
-| `index.html` + `app.js`, `model.js`, `atlas.js` | source | کد منبع | application source |
-| `public/` | | استایل‌ها، داده‌های نمونه و دارایی‌ها | styles, sample data, assets |
-| `dist/` | | خروجی ساخت آمادهٔ انتشار | ready-to-serve build output |
-| `smoke.cjs` | | آزمون دودی با Playwright | Playwright smoke test |
-| `README-fa.md` | | راهنمای کامل فارسی | full Persian guide |
+## Production
 
-## آزمون | Test
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run start
+```
 
-پس از build، متغیر محیطی `BROWSER` را روی مسیر فایل اجرایی Chromium بگذارید و `node smoke.cjs` را اجرا کنید. / After building, point the `BROWSER` environment variable at a Chromium executable and run `node smoke.cjs`.
+`next start` requires a Node-compatible host. GitHub Pages alone does not execute this SSR/ISR application. Set `NEXT_PUBLIC_SITE_URL` to the real deployment origin and `NEXT_PUBLIC_INDEXING=1` only when the demo is ready for public indexing; see `.env.example`.
 
-## نکتهٔ داده‌ها | Data note
+## Tests and browser setup
 
-همهٔ فرصت‌ها و مبالغ، نمونه‌های فرضی برای تمرین رابط‌اند و داده‌ها فقط در `localStorage` مرورگر ذخیره می‌شوند. / All opportunities and amounts are fictional UI samples; data lives only in the browser's localStorage.
+```sh
+npm test                 # Vitest unit/component tests
+npm run test:e2e         # Playwright; starts its own web server
+npm run smoke            # browser smoke flows against a running server
+npm run check:links      # crawl internal links against a running server
+npm run screenshots      # capture review screenshots against a running server
+```
 
-## مجوزهای شخص ثالث | Third-party licenses
+The browser resolver first uses `BROWSER`, then an already-installed Playwright Chromium, then the npm-distributed `@sparticuz/chromium`. No browser download is required by the resolver. For a manually started production server:
 
-- آیکون‌ها | icons: [Lucide](https://lucide.dev) — ISC (برخی از Feather با MIT / some Feather-derived icons under MIT)
-- فونت | font: [Vazirmatn](https://github.com/rastikerdar/vazirmatn) — SIL OFL 1.1
+```sh
+npm run start -- --hostname 127.0.0.1 --port 3000
+# in another terminal, with the desired base URL:
+PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 npm run test:e2e
+NEXT_BASE_URL=http://127.0.0.1:3000 npm run smoke
+```
 
-متن مجوزها در `public/assets/` و `dist/assets/` همراه پروژه است. / License texts are bundled in the assets folders.
+## Source ZIP
+
+```sh
+npm run package:zip
+```
+
+This creates `PajouhNama-Frontend-v3.zip` from the source tree, excluding dependencies, caches, secrets, Git metadata and old build output. The ZIP is a source artifact; it is not a prebuilt deployment. Extract it, run `npm ci`, and repeat the checks above. The archive is intentionally ignored by Git (`.zip`).
+
+## Project structure
+
+- `src/app/[locale]/` — active localized App Router routes and metadata.
+- `src/components/`, `src/domain/`, `src/i18n/` — workspace UI, catalog/search/date logic and translations.
+- `src/data/` — fictional catalog fixtures used by the active app.
+- `tests/` — Vitest and Playwright tests.
+- `scripts/` — browser, link-check, screenshot and source-ZIP utilities.
+- `legacy-offline/`, `src/legacy-pages/`, root legacy JavaScript — old reference code, not the active Next.js entry point.
+
+## Data and storage
+
+Catalog data is local fixture data. Saved opportunities, folders, notes, planner tasks, settings and form submissions use browser `localStorage` (the active workspace key is `pn2:state`; legacy keys may be migrated). Clearing site data removes this information. Do not enter sensitive personal data.
+
+## Limitations and licenses
+
+There is no backend, real authentication, editorial/admin workflow, live external ingestion, email/SMS delivery or server-side persistence. See `KNOWN-LIMITATIONS.md`, `DEFERRED-FEATURES.md` and `TEST-REPORT.md` for the precise verification status.
+
+Third-party assets include Vazirmatn (SIL OFL 1.1) and Lucide icons (ISC; some Feather-derived icons under MIT). License texts remain in `public/assets/`.
+
+Persian guide: [README-fa.md](README-fa.md).

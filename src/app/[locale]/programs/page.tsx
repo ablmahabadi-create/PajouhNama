@@ -1,32 +1,21 @@
-import * as React from "react";
-import { useTranslations } from "next-intl";
-import type { Locale } from "@/i18n";
-import { MOCK_ORGANIZATIONS } from "@/services/mock-data";
+import type { Metadata } from "next";
+import { localizedMetadata } from "@/domain/site";
+import { notFound } from "next/navigation";
+import { ProgramCard } from "@/components/catalog-cards";
+import { PageHeader } from "@/components/ui";
+import { programs } from "@/domain/catalog";
+import { isLocale } from "@/i18n";
 
-export default function ProgramsPage({
-  params,
-}: {
-  params: Promise<{ locale: Locale }>;
-}) {
-  const { locale } = React.use(params);
-  const t = useTranslations();
+export default async function ProgramsPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  if (!isLocale(rawLocale)) notFound();
+  const locale = rawLocale;
+  const fa = locale === "fa";
+  return <><PageHeader eyebrow={fa ? "برنامه‌های چندموضوعی" : "Multi-topic programmes"} title={fa ? "برنامه‌های پژوهشی" : "Research programmes"} description={fa ? "هر موضوع یک رکورد مستقل با کد، شرایط و مهلت جدا دارد." : "Each topic is an independent record with its own code, conditions, and deadline."} /><section className="catalog-list container">{programs.map((item) => <ProgramCard key={item.id} item={item} locale={locale} />)}</section></>;
+}
 
-  return (
-    <section className="programs-page">
-      <header className="programs-header">
-        <h1>{t("programs.title")}</h1>
-      </header>
-      <main className="programs-main">
-        <ul className="programs-list">
-          {MOCK_ORGANIZATIONS.map((org) => (
-            <li key={org.id} className="program-item">
-              <h3>{org.name}{locale === "fa" ? ` (${org.nameFa || ""})` : ""}</h3>
-              <p>{org.description || ""}</p>
-              <span>{t("common.country")}: {org.country}</span>
-            </li>
-          ))}
-        </ul>
-      </main>
-    </section>
-  );
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale: rawLocale } = await params;
+  const locale = isLocale(rawLocale) ? rawLocale : "fa";
+  return localizedMetadata(locale, "/programs", locale === "fa" ? "برنامه‌ها و دفترچه‌ها" : "Programmes and booklets", locale === "fa" ? "نسخه نمایشی پژوه‌نما با داده‌های فرضی؛ بدون بک‌اند و اتصال زنده." : "PajouhNama demo with fictional data; no backend or live connection.");
 }

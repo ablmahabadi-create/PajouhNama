@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v3.0 continuation 4 — 2026-12-19
+
+- Re-ran the browser suites on a working local Chromium: Playwright 10/10, smoke PASS, 274-link crawl PASS, 16 screenshots and a fresh Lighthouse `/fa` JSON.
+- Playwright: corrected the English planner expectation to the Gregorian date shown in the English task list (`2026/03/21` for input `1405/01/01`) and added a stored-`dueDate` check.
+- Docs: recorded the browser setup and actual results in `TEST-REPORT.md`, `PERFORMANCE-REPORT.md`, `PROJECT-STATUS.md` and `REQUIREMENTS-MATRIX.md`.
+
 ## v3.0 continuation 3 — 2026-12-19
 
 - Notifications deduplicate by opportunity, type and title (TEST-25, TEST-44).

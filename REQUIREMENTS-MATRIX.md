@@ -1,6 +1,6 @@
 # REQUIREMENTS MATRIX — mandatory acceptance scenarios
 
-Date: 2026-12-18
+Date: 2026-12-19
 
 Statuses are evidence-based and conservative. **PASS** means the named representative check passed; it does not imply that the entire product contract or every edge case is certified. **PARTIAL** means some implementation/check exists but the complete scenario is not covered. **NOT RUN** means no execution evidence.
 
@@ -15,7 +15,7 @@ Statuses are evidence-based and conservative. **PASS** means the named represent
 | TEST-07 | Language switch preserves the same detail opportunity | PASS (rendered HTML) | Detail page language link keeps the same opportunity path (`/fa/opportunities/1/...`); query is appended after mount |
 | TEST-08 | Back from detail preserves filters and result position | NOT RUN | Full Back/Forward scenario not automated |
 | TEST-09 | Guest can access the official reference without login | PARTIAL | Guest UI flows exist; external official reference not tested |
-| TEST-10 | Saved opportunity survives refresh | PASS (browser) | Detail save/reload Playwright flow |
+| TEST-10 | Saved opportunity survives refresh | PASS (browser) | Detail save/reload Playwright flow (re-run 2026-12-19) |
 | TEST-11 | Removing a saved item does not delete the opportunity | PASS (unit) | Provider test: unsaving clears the saved list only; the record and its folder links stay recoverable |
 | TEST-12 | Create, edit, rename and delete folders | PASS (unit) | Provider test: create, assign, rename and delete a folder; deleting clears membership but keeps saved items |
 | TEST-13 | Save one opportunity in multiple folders without duplicates | PASS (unit) | Provider test: duplicate folder IDs collapse to one entry per folder |
@@ -46,7 +46,7 @@ Statuses are evidence-based and conservative. **PASS** means the named represent
 | TEST-38 | Private note survives refresh and is absent from public sharing | PARTIAL | Note reload tested; public-sharing absence not tested |
 | TEST-39 | Create, edit and delete an action plan | PARTIAL | Create browser flow; edit/delete remain |
 | TEST-40 | Document checklist is independent per opportunity | PASS (unit/HTML) | New persistent checklist in workspace state; provider test checks isolation per opportunity and reload; detail HTML renders the checklist |
-| TEST-41 | Valid ICS file can be downloaded | PASS (browser/unit) | ICS download browser test and all-day unit test |
+| TEST-41 | Valid ICS file can be downloaded | PASS (browser/unit) | ICS download browser test and all-day unit test (browser re-run 2026-12-19) |
 | TEST-42 | Saved-search create, rename, edit, share and delete | PARTIAL | Create/rename/run tested; edit/share/delete remain |
 | TEST-43 | Alert dismissal and notification-language change | PARTIAL | Local notifications exist; full scenario not tested |
 | TEST-44 | An event is not duplicated across shared searches | PASS (unit) | Notifications deduplicate by opportunity, type and title regardless of source search |
@@ -60,11 +60,11 @@ Statuses are evidence-based and conservative. **PASS** means the named represent
 | TEST-52 | Dialog focus is managed correctly | PARTIAL | Date-picker Escape tested; every dialog not reviewed |
 | TEST-53 | Light/dark mode checked on all pages | PARTIAL | Theme support exists; full page matrix not run |
 | TEST-54 | All pages checked in Persian and English | PARTIAL | Key pages/link crawl; every page/language not manually reviewed |
-| TEST-55 | No unwanted horizontal overflow at 320px | PARTIAL | Representative 320px probes/smoke pass; all pages not covered |
+| TEST-55 | No unwanted horizontal overflow at 320px | PARTIAL | Smoke re-run 2026-12-19: home has no horizontal overflow at 320/390/1024/1440px in `fa` and `en`; other pages not covered |
 | TEST-56 | Direct, refresh, Back and Forward routes checked | PARTIAL | Representative navigation tests; full matrix remains |
 | TEST-57 | Empty, error, incomplete and source-down states visible | PARTIAL | Some states exist; source-down/error matrix not complete |
-| TEST-58 | All internal links and active buttons checked | PARTIAL | 274 links checked; every button not exercised |
-| TEST-59 | Production build runs without JavaScript errors | PASS (browser) | Production build and Playwright/smoke pass |
+| TEST-58 | All internal links and active buttons checked | PARTIAL | 274 internal paths crawled from 46 seed pages with no broken links (2026-12-19); every button not exercised |
+| TEST-59 | Production build runs without JavaScript errors | PASS (browser) | Production build; Playwright 10/10 and smoke PASS on 2026-12-19 with no browser errors |
 | TEST-60 | Final ZIP is extracted and extracted version retested | NOT RUN | Final package extraction/execution pending |
 | TEST-61 | Clean checkout, locked install, imports, lint, typecheck, tests and build | PARTIAL | Local checks pass; clean-checkout and actual CI run pending |
 | TEST-62 | Migration, rollback, quota, corrupt data and concurrent sessions | PARTIAL | Legacy key migration stays idempotent across reload (unit); quota, rollback and concurrent sessions remain not run |
@@ -72,7 +72,7 @@ Statuses are evidence-based and conservative. **PASS** means the named represent
 | TEST-64 | Fixed-clock dueFrom/dueTo real sample path | PARTIAL | Boundary unit tests; complete URL/language/back/refresh scenario remains |
 | TEST-65 | Planner/calendar grid, all events and ICS timing/DST | PARTIAL | Grid/ICS unit, planner browser flow, paginated full event list with every event reachable and Today button; DST/exact-time zones remain |
 | TEST-66 | URL migration, HTTP statuses, no-JS content, SEO and sitemap | PARTIAL | Hash/404/metadata tests pass; 308/no-JS/full SEO cases remain |
-| TEST-67 | Performance regression with comparable baseline/trace | PARTIAL | One local Lighthouse run; no comparable baseline or deployed trace |
+| TEST-67 | Performance regression with comparable baseline/trace | PARTIAL | Local Lighthouse `/fa` 2026-12-19: performance 84, accessibility 100, best-practices 96, SEO 58 (earlier run 90/100/100/58); no comparable baseline, trace or deployed measurement |
 | TEST-68 | Interaction parity, races, persistence and focus restoration | PARTIAL | Representative flows pass; rapid/race/focus matrix remains |
 
 ## Backend-dependent scenarios

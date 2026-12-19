@@ -114,7 +114,17 @@ test("planner accepts Jalali and Gregorian dates and calendar exports ICS", asyn
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Add task" }).click();
   await expect(page.getByText("Read the sample guidelines")).toBeVisible();
-  await expect(page.locator(".task-row", { hasText: "Read the sample guidelines" })).toContainText("1405/01/01");
+  // The picker accepts Jalali input; the English list shows the same day in Gregorian.
+  await expect(page.locator(".task-row", { hasText: "Read the sample guidelines" })).toContainText("2026/03/21");
+  const storedTasks = await page.evaluate(
+    () => JSON.parse(window.localStorage.getItem("pn2:state") || "{}").personal?.tasks || [],
+  );
+  expect(
+    storedTasks.some(
+      (task: { title: string; dueDate: string }) =>
+        task.title === "Read the sample guidelines" && task.dueDate === "2026-03-21",
+    ),
+  ).toBe(true);
 
   await page.goto("/en/calendar");
   await expect(page.locator(".calendar-grid").first()).toBeVisible();

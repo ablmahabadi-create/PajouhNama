@@ -1,7 +1,9 @@
 # TEST REPORT — PajouhNama Frontend v3
 
-Date: 2026-12-18
-Environment: local Linux sandbox, Node.js v22.22.3, npm 10.9.8, Next.js production server, Chromium resolved by `scripts/prepare-browser.mjs`.
+Date: 2026-12-19 (last browser run)
+Environment: local Linux sandbox, Ubuntu 24.04, Node.js v24.22.1, Next.js production server (`next start`), Playwright 1.66.1 with its own Chromium 161.0.8219.4 (revision 1260).
+
+Browser setup used for the 2026-12-19 run (no root): `npx playwright install chromium` downloaded the browser, the missing shared libraries were extracted from Ubuntu noble `.deb` packages into a temporary directory without root and loaded through `LD_LIBRARY_PATH`, and `FONTCONFIG_FILE` pointed to a local `fonts.conf` with bundled fonts. `scripts/prepare-browser.mjs` then resolved that browser. Before this setup the packaged Chromium failed with a Playwright protocol error and the downloaded Chromium failed with missing `libglib-2.0.so.0`.
 
 ## Commands and actual results
 
@@ -12,15 +14,15 @@ Environment: local Linux sandbox, Node.js v22.22.3, npm 10.9.8, Next.js producti
 | `npm run lint` | **PASS** | Active application and final extracted source both pass. |
 | `npm run build` | **PASS — 76 static pages** | Production App Router build (latest run 2026-12-19 after the search/calendar/planner fixes). |
 | Production HTML checks (curl on `next start`) | **PASS** | Close-topics block and `expand=1`; reversed range alert; calendar Today/pager; `collection=open` has 0 cancelled cards while `collection=closed` shows them; detail pages render the document checklist, the pre-registration warning (record 40) and previous/new deadline (record 10); Share button is present. |
-| Playwright in the current sandbox | **BLOCKED (environment)** | The packaged Chromium is not protocol-compatible with Playwright here, and the Playwright-downloaded Chromium lacks system libraries (no root to install them). The earlier 10/10 result below was recorded before this change; the updated planner/calendar/search flows still need a browser run on a machine with working Chromium. |
-| `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3001 npx playwright test` | **PASS — 10/10 (earlier run)** | Production browser workflows, including compare/planner, forms, migration, SEO and axe. Not re-run after the 2026-12-19 changes because the sandbox browser could not start. |
-| `NEXT_BASE_URL=http://127.0.0.1:3001 npm run smoke` | **PASS** | Browser smoke flows without browser errors. |
-| `NEXT_BASE_URL=http://127.0.0.1:3001 node scripts/check-links.mjs` | **PASS — 274 paths** | Internal links crawled from 46 seed pages; no broken internal links. |
-| Extracted source ZIP: `npm ci`, lint, typecheck, unit tests and build | **PASS** | Fresh extraction, locked install, 41 tests and 76 static pages; active `src/` tree matches the archive. |
-| Extracted source ZIP: smoke and Playwright | **PASS** | Smoke PASS and **10/10** browser tests on the extracted production server. |
-| Final local Lighthouse `/fa` | **Performance 90 / Accessibility 100 / Best practices 100 / SEO 58** | Single local demo run after the final dependency update; not a deployed-site or before/after benchmark. |
+| `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 npx playwright test` | **PASS — 10/10 (2026-12-19, 54.4s)** | Production browser workflows on `next start`: both locales and 320px overflow, language switch, search/needs/date validation, detail save/watchlist/note/compare/reload, Jalali planner + ICS download, folders/saved searches/notifications, form validation, 404 + hash bridge, SEO/robots/sitemap and axe (no serious/critical violations). The English planner test was corrected: the picker accepts `1405/01/01` and the English task list shows the same day as `2026/03/21`; the test also checks `dueDate: 2026-03-21` in `pn2:state.personal.tasks`. |
+| `NEXT_BASE_URL=http://127.0.0.1:3000 node smoke.cjs` | **PASS (2026-12-19)** | Browser smoke flows completed without browser errors. |
+| `NEXT_BASE_URL=http://127.0.0.1:3000 node scripts/check-links.mjs` | **PASS — 274 paths (2026-12-19)** | Internal links crawled from 46 seed pages; no broken internal links. |
+| `NEXT_BASE_URL=http://127.0.0.1:3000 node scripts/screenshots.mjs` | **PASS (2026-12-19)** | 16 review screenshots refreshed in `screenshots/` (home, search, filters, planner, calendar, compare, detail, organization, dark theme). |
+| Extracted source ZIP: `npm ci`, lint, typecheck, unit tests and build | **PASS (earlier run)** | Fresh extraction, locked install, 41 tests and 76 static pages; active `src/` tree matches the archive. Not re-run in this batch. |
+| Extracted source ZIP: smoke and Playwright | **PASS (earlier run)** | Smoke PASS and **10/10** browser tests on the extracted production server. Not re-run in this batch. |
+| Local Lighthouse `/fa` (2026-12-19) | **Performance 84 / Accessibility 100 / Best practices 96 / SEO 58** | Run on the production server at `http://127.0.0.1:3000/fa` with headless Chromium; FCP 1.1 s, LCP 1.1 s, CLS 0.025, TBT 650 ms. JSON saved to `docs/lighthouse-fa.json`. One sandbox run; the earlier run scored 90/100/100/58. This is not a deployed-site or before/after benchmark. |
 
-The production server used for the browser runs was `next start` on port 3001. Playwright also has a `webServer` configuration for CI. The first two GitHub Actions runs passed install, lint, typecheck, unit tests, build and Playwright, but failed in the production-server phase. The second run showed that the dev webServer had overwritten `.next`; the workflow now uses a direct Next webServer, a separate production port (3100), and rebuilds production after E2E. The equivalent local sequence passes smoke and the 274-link crawl. A later run reached packaging but failed because the active `coverage` route was ignored in a clean checkout; the ignore rule is now anchored and the clean-checkout ZIP passes. Remote CI status is tracked on PR #1. `npm ci` succeeds, but `npm audit` still reports advisories in the pinned dependency toolchain; this is an open security-review item, not a clean-audit claim.
+The production server used for the 2026-12-19 browser runs was `next start` on port 3000 (the earlier runs used 3001). Playwright also has a `webServer` configuration for CI. The first two GitHub Actions runs passed install, lint, typecheck, unit tests, build and Playwright, but failed in the production-server phase. The second run showed that the dev webServer had overwritten `.next`; the workflow now uses a direct Next webServer, a separate production port (3100), and rebuilds production after E2E. The equivalent local sequence passes smoke and the 274-link crawl. A later run reached packaging but failed because the active `coverage` route was ignored in a clean checkout; the ignore rule is now anchored and the clean-checkout ZIP passes. Remote CI status is tracked on PR #1. `npm ci` succeeds, but `npm audit` still reports advisories in the pinned dependency toolchain; this is an open security-review item, not a clean-audit claim.
 
 ## Acceptance-test coverage
 

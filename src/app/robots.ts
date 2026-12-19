@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { indexingEnabled, siteUrl } from "@/domain/site";
 
+export const dynamic = "force-static";
+
 export default function robots(): MetadataRoute.Robots {
   const base = siteUrl();
   if (!indexingEnabled()) {

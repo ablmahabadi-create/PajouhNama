@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { label, opportunityPath } from "@/domain/catalog";
 import { buildICS, formatLongDate, formatShortDate, isoToJalali, monthGrid, monthLabel, todayISO, weekdayLabels, type CalendarKind, type ICSEvent } from "@/domain/date";
 import type { Locale, Opportunity, PlannerTask } from "@/domain/types";
@@ -45,8 +46,13 @@ export function WorkspaceOverview({ items, locale }: { items: Opportunity[]; loc
 
 export function PlannerView({ items, locale, initialOpportunityId = "" }: { items: Opportunity[]; locale: Locale; initialOpportunityId?: string }) {
   const { tasks, addTask, updateTask, deleteTask } = useWorkspace();
+  const searchParams = useSearchParams();
+  const queryOpportunity = initialOpportunityId || searchParams.get("opportunity") || "";
   const fa = locale === "fa";
-  const [opportunityId, setOpportunityId] = React.useState(initialOpportunityId || items[0]?.id || "");
+  const [opportunityId, setOpportunityId] = React.useState(queryOpportunity || items[0]?.id || "");
+  React.useEffect(() => {
+    if (queryOpportunity && items.some((item) => item.id === queryOpportunity)) setOpportunityId(queryOpportunity);
+  }, [queryOpportunity, items]);
   const [title, setTitle] = React.useState("");
   const [dueDate, setDueDate] = React.useState("");
   const [priority, setPriority] = React.useState<PlannerTask["priority"]>("normal");

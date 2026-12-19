@@ -2,9 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { label, opportunityPath } from "@/domain/catalog";
 import { formatShortDate } from "@/domain/date";
 import { searchCatalog } from "@/domain/search";
+import { withBasePath } from "@/domain/site";
 import type { Locale, Opportunity, SavedSearch, SearchFilters } from "@/domain/types";
 import { EmptyState } from "./ui";
 import { useWorkspace } from "./workspace-provider";
@@ -156,9 +158,12 @@ export function PersonalOpportunityActions({ item, locale }: { item: Opportunity
 
 export function FoldersView({ items, locale }: { items: Opportunity[]; locale: Locale }) {
   const { folders, folderMembership, saved, createFolder, deleteFolder } = useWorkspace();
+  const searchParams = useSearchParams();
+  const folderId = searchParams.get("folder") || "";
   const fa = locale === "fa";
   const [name, setName] = React.useState("");
   const [error, setError] = React.useState("");
+  if (folderId) return <FolderDetailView items={items} locale={locale} folderId={folderId} />;
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!name.trim()) {
@@ -187,11 +192,11 @@ export function FoldersView({ items, locale }: { items: Opportunity[]; locale: L
           const count = Object.values(folderMembership).filter((ids) => ids.includes(folder.id)).length;
           return (
             <article className="panel" key={folder.id}>
-              <h3><a href={`/${locale}/folders/${folder.id}`}>{folder.name}</a></h3>
+              <h3><Link href={`/${locale}/folders?folder=${folder.id}`}>{folder.name}</Link></h3>
               <p>{folder.description || (fa ? "بدون توضیح" : "No description")}</p>
               <p>{count} {fa ? "فرصت" : "opportunities"} · {saved.length} {fa ? "ذخیره کل" : "saved total"}</p>
               <div className="card-actions">
-                <a className="button button-outline button-small" href={`/${locale}/folders/${folder.id}`}>{fa ? "باز کردن" : "Open"}</a>
+                <Link className="button button-outline button-small" href={`/${locale}/folders?folder=${folder.id}`}>{fa ? "باز کردن" : "Open"}</Link>
                 <button type="button" className="button button-danger button-small" onClick={() => { if (window.confirm(fa ? `پوشه «${folder.name}» حذف شود؟` : `Delete folder “${folder.name}”?`)) deleteFolder(folder.id); }}>{fa ? "حذف" : "Delete"}</button>
               </div>
             </article>
@@ -220,7 +225,7 @@ export function FolderDetailView({ items, locale, folderId }: { items: Opportuni
         <p>{folder.description}</p>
         <div className="card-actions">
           <button type="button" className="button button-outline button-small" onClick={() => { const next = window.prompt(fa ? "نام پوشه" : "Folder name", folder.name); if (next?.trim()) updateFolder(folder.id, { name: next }); }}>{fa ? "ویرایش نام" : "Rename"}</button>
-          <button type="button" className="button button-danger button-small" onClick={() => { if (window.confirm(fa ? "این پوشه حذف شود؟" : "Delete this folder?")) { deleteFolder(folder.id); window.location.href = `/${locale}/folders`; } }}>{fa ? "حذف پوشه" : "Delete folder"}</button>
+          <button type="button" className="button button-danger button-small" onClick={() => { if (window.confirm(fa ? "این پوشه حذف شود؟" : "Delete this folder?")) { deleteFolder(folder.id); window.location.href = withBasePath(`/${locale}/folders`); } }}>{fa ? "حذف پوشه" : "Delete folder"}</button>
           <Link className="button button-ghost button-small" href={`/${locale}/folders`}>{fa ? "بازگشت" : "Back"}</Link>
         </div>
       </section>
@@ -328,7 +333,7 @@ export function SavedSearchesView({ locale }: { locale: Locale }) {
             <div className="card-actions">
               <Link className="button button-primary button-small" href={savedSearchHref(search, locale)} onClick={() => markSavedSearchRun(search.id, result.total)}>{fa ? "اجرا" : "Run"}</Link>
               <button type="button" className="button button-ghost button-small" onClick={() => { const next = window.prompt(fa ? "نام جست‌وجو" : "Search name", search.name); if (next?.trim()) updateSavedSearch(search.id, { name: next }); }}>{fa ? "تغییر نام" : "Rename"}</button>
-              <button type="button" className="button button-ghost button-small" onClick={async () => { const url = `${window.location.origin}${savedSearchHref(search, locale)}`; try { await navigator.clipboard.writeText(url); } catch { window.prompt(fa ? "لینک اشتراک" : "Share link", url); } }}>{fa ? "اشتراک فیلترها" : "Share filters"}</button>
+              <button type="button" className="button button-ghost button-small" onClick={async () => { const url = `${window.location.origin}${withBasePath(savedSearchHref(search, locale))}`; try { await navigator.clipboard.writeText(url); } catch { window.prompt(fa ? "لینک اشتراک" : "Share link", url); } }}>{fa ? "اشتراک فیلترها" : "Share filters"}</button>
               <button type="button" className="button button-danger button-small" onClick={() => deleteSavedSearch(search.id)}>{fa ? "حذف" : "Delete"}</button>
             </div>
           </li>

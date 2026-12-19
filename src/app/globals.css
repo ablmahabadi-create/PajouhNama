@@ -1,10 +1,3 @@
-@font-face {
-  font-family: "Vazirmatn";
-  src: url("/assets/vazirmatn-arabic-wght-normal.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-
 :root {
   --navy: #123950;
   --teal: #009586;

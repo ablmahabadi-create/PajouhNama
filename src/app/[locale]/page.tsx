@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { OpportunityGrid } from "@/components/ui";
 import { countries, datasetStats, disciplines } from "@/domain/catalog";
 import { parseSearchFilters, searchCatalog } from "@/domain/search";
+import { withBasePath } from "@/domain/site";
 import { isLocale } from "@/i18n";
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -46,7 +47,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 ? "فرصت‌های پژوهشی را جست‌وجو کنید، شرایط را مقایسه کنید و برای اقدام در مرجع رسمی تصمیم بگیرید."
                 : "Search research opportunities, compare conditions, and decide how to apply through the official source."}
             </p>
-            <form className="hero-search" action={`/${locale}/search`} method="get" role="search">
+            <form className="hero-search" action={withBasePath(`/${locale}/search`)} method="get" role="search">
               <input name="q" type="search" aria-label={fa ? "جست‌وجوی فرصت" : "Search opportunities"} placeholder={fa ? "موضوع، عنوان طرح، حامی یا شناسه فراخوان" : "Topic, title, sponsor or call ID"} />
               <select name="collection" aria-label={fa ? "نوع مجموعه" : "Collection"}>
                 <option value="open">{fa ? "فرصت‌های باز" : "Open opportunities"}</option>
@@ -62,7 +63,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
           </div>
           <div className="hero-art" aria-hidden="true">
-            <Image src="/assets/earth.webp" alt="" width="390" height="390" />
+            <Image src={withBasePath("/assets/earth.webp")} alt="" width={390} height={390} />
           </div>
         </div>
       </section>

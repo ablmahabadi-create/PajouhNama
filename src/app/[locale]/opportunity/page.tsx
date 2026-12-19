@@ -1,18 +1,10 @@
-import { redirect } from "next/navigation";
-import { getOpportunity, opportunityPath } from "@/domain/catalog";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { LegacyOpportunityRedirect } from "@/components/legacy-opportunity-redirect";
 import { isLocale } from "@/i18n";
 
-export default async function LegacyOpportunityPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const [{ locale }, query] = await Promise.all([params, searchParams]);
-  if (!isLocale(locale)) redirect("/fa");
-  const id = typeof query.id === "string" ? query.id : "";
-  const item = id ? getOpportunity(id) : undefined;
-  if (item) redirect(opportunityPath(item, locale));
-  redirect(`/${locale}/opportunities`);
+export default async function LegacyOpportunityPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  if (!isLocale(rawLocale)) notFound();
+  return <Suspense fallback={null}><LegacyOpportunityRedirect locale={rawLocale} /></Suspense>;
 }

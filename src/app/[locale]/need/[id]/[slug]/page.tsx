@@ -1,14 +1,22 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { OpportunityDetail } from "@/components/opportunity-detail";
-import { getOpportunity, opportunityPath } from "@/domain/catalog";
+import { getOpportunity, opportunities, opportunityPath } from "@/domain/catalog";
 import { localizedMetadata } from "@/domain/site";
-import { isLocale } from "@/i18n";
+import { isLocale, locales } from "@/i18n";
 
 interface DetailParams {
   locale: string;
   id: string;
   slug: string;
+}
+
+export function generateStaticParams() {
+  return locales.flatMap((locale) =>
+    opportunities
+      .filter((item) => item.recordType === "need")
+      .map((item) => ({ locale, id: item.id, slug: item.slug })),
+  );
 }
 
 export async function generateMetadata({ params }: { params: Promise<DetailParams> }): Promise<Metadata> {

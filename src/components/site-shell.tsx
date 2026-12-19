@@ -4,6 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { basePath, withBasePath } from "@/domain/site";
 import type { Locale } from "@/domain/types";
 import { useWorkspace } from "./workspace-provider";
 
@@ -65,7 +66,9 @@ const copy = {
 } as const;
 
 export function SiteShell({ locale, children }: { locale: Locale; children: React.ReactNode }) {
-  const pathname = usePathname() || `/${locale}`;
+  const rawPathname = usePathname() || `/${locale}`;
+  const base = basePath();
+  const pathname = base && rawPathname.startsWith(base) ? rawPathname.slice(base.length) : rawPathname;
   const { theme, setTheme, saved, compare, notifications } = useWorkspace();
   const unread = notifications.filter((notification) => !notification.read).length;
   const [menuOpen, setMenuOpen] = React.useState(false);
@@ -106,7 +109,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
       <header className="site-header">
         <div className="container header-inner">
           <Link className="brand" href={`/${locale}`} aria-label="PajouhNama">
-            <Image src="/mark.svg" alt="" width="36" height="36" />
+            <Image src={withBasePath("/mark.svg")} alt="" width={36} height={36} />
             <span>
               <strong>{locale === "fa" ? "پژوه‌نما" : "PajouhNama"}</strong>
               <small>{locale === "fa" ? "پژوهش بدون مرز" : "Research without borders"}</small>
@@ -181,7 +184,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
         <div className="container footer-grid">
           <div>
             <Link className="brand footer-brand" href={`/${locale}`}>
-              <Image src="/mark.svg" alt="" width="32" height="32" />
+              <Image src={withBasePath("/mark.svg")} alt="" width={32} height={32} />
               <strong>{locale === "fa" ? "پژوه‌نما" : "PajouhNama"}</strong>
             </Link>
             <p>{t.demoText}</p>

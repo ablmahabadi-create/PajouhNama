@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
 import { LegacyHashBridge } from "@/components/legacy-hash-bridge";
-import { demoRobots } from "@/domain/site";
+import { basePath, demoRobots } from "@/domain/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -20,11 +19,18 @@ export const viewport: Viewport = {
   themeColor: "#123950",
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const requestHeaders = await headers();
-  const locale = requestHeaders.get("x-pajouh-locale") === "en" ? "en" : "fa";
+const base = basePath();
+// Static export has no request headers, so set lang/dir from the URL before paint.
+const localeScript = `(function(){try{var m=location.pathname.match(/\\/(fa|en)(\\/|$)/);var l=m?m[1]:"fa";var d=document.documentElement;d.lang=l;d.dir=l==="fa"?"rtl":"ltr";}catch(e){}})();`;
+const fontFace = `@font-face{font-family:"Vazirmatn";src:url("${base}/assets/vazirmatn-arabic-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap;}`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={locale} dir={locale === "fa" ? "rtl" : "ltr"} data-theme="light">
+    <html lang="fa" dir="rtl" data-theme="light" suppressHydrationWarning>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: fontFace }} />
+        <script dangerouslySetInnerHTML={{ __html: localeScript }} />
+      </head>
       <body>
         <LegacyHashBridge />
         {children}

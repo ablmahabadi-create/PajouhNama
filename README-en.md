@@ -23,7 +23,18 @@ npm run build
 npm run start
 ```
 
-A Node-compatible host is required; GitHub Pages alone cannot run this SSR/ISR app. Configure `NEXT_PUBLIC_SITE_URL` for the deployment origin and enable `NEXT_PUBLIC_INDEXING=1` only when public indexing is intentional. See `.env.example`.
+A Node-compatible host is required for server rendering. Configure `NEXT_PUBLIC_SITE_URL` for the deployment origin and enable `NEXT_PUBLIC_INDEXING=1` only when public indexing is intentional. See `.env.example`.
+
+## GitHub Pages
+
+The live demo is published from the `gh-pages` branch at https://ablmahabadi-create.github.io/PajouhNama/. Each push to `main` runs `.github/workflows/deploy-pages.yml`, builds the static export with `npm run build:pages` (base path `/PajouhNama`) and pushes `out/` to `gh-pages`. Preview the same layout locally:
+
+```sh
+npm run build:pages
+npm run preview:pages   # http://127.0.0.1:3200/PajouhNama/
+```
+
+In the static export, search, compare, planner and folders read URL parameters in the browser. Folder detail pages use `/folders?folder=<id>`. A normal `npm run build` still produces the Node server build.
 
 ## Tests and browser setup
 

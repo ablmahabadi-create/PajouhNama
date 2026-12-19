@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CountryDetail } from "@/components/catalog-details";
-import { getCountry } from "@/domain/catalog";
+import { countries, getCountry } from "@/domain/catalog";
 import { localizedMetadata } from "@/domain/site";
-import { isLocale } from "@/i18n";
+import { isLocale, locales } from "@/i18n";
 
 interface CountryParams {
   locale: string;
   code: string;
+}
+
+export function generateStaticParams() {
+  return locales.flatMap((locale) => countries.map((item) => ({ locale, code: item.code })));
 }
 
 export async function generateMetadata({ params }: { params: Promise<CountryParams> }): Promise<Metadata> {

@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { withBasePath } from "@/domain/site";
 
 const LOCALES = new Set(["fa", "en"]);
-const SEGMENT = /^[a-zA-Z0-9_\-\u0600-\u06FF]+$/;
+const SEGMENT = /^[a-zA-Z0-9_\-\.\u0600-\u06FF]+$/;
 
 /**
  * Client-side bridge for bookmarks such as /#/fa/opportunity/1/slug.
@@ -31,7 +32,7 @@ export function LegacyHashBridge() {
         return /^[a-zA-Z][a-zA-Z0-9_\-]*$/.test(key);
       })
       .join("&");
-    const target = `${path}${query ? `?${query}` : ""}`;
+    const target = withBasePath(`${path}${query ? `?${query}` : ""}`);
     if (target === `${window.location.pathname}${window.location.search}`) return;
     window.location.replace(target);
   }, []);

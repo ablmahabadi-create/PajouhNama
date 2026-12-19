@@ -11,6 +11,22 @@ export function siteUrl(): string {
   return value.replace(/\/+$/, "");
 }
 
+/**
+ * Optional base path for static hosting (for example /PajouhNama on GitHub Pages).
+ * next/link and the Next router add it automatically; use withBasePath for raw
+ * href values, form actions, images and CSS assets.
+ */
+export function basePath(): string {
+  const value = process.env.NEXT_PUBLIC_BASE_PATH || "";
+  if (!value) return "";
+  return `/${value.replace(/^\/+|\/+$/g, "")}`;
+}
+
+export function withBasePath(path: string): string {
+  if (!path.startsWith("/")) return path;
+  return `${basePath()}${path}`;
+}
+
 export function indexingEnabled(): boolean {
   return process.env.NEXT_PUBLIC_INDEXING === "1";
 }

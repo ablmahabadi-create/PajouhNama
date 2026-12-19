@@ -2,10 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { countryByCode, label } from "@/domain/catalog";
 import { formatAmount, formatStatus, formatType } from "@/domain/format";
 import { formatShortDate } from "@/domain/date";
+import { basePath } from "@/domain/site";
 import type { Locale, Opportunity } from "@/domain/types";
 import { useWorkspace } from "./workspace-provider";
 import { EmptyState } from "./ui";
@@ -22,16 +23,24 @@ export function CompareExperience({
   const { compare, toggleCompare, ready } = useWorkspace();
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const fa = locale === "fa";
   const [differencesOnly, setDifferencesOnly] = React.useState(false);
+  const urlIds = React.useMemo(
+    () => Array.from(new Set(searchParams.getAll("id").flatMap((value) => value.split(",")).filter(Boolean))).slice(0, 3),
+    [searchParams],
+  );
+  const explicitIds = initialIds.length ? initialIds : urlIds;
   const workspaceIds = ready ? compare.filter((id) => items.some((item) => item.id === id)) : [];
-  const ids = initialIds.length ? initialIds : workspaceIds;
+  const ids = explicitIds.length ? explicitIds : workspaceIds;
   const selected = ids.map((id) => items.find((item) => item.id === id)).filter((item): item is Opportunity => Boolean(item));
 
   const remove = (id: string) => {
     toggleCompare(id);
     const next = selected.filter((item) => item.id !== id).map((item) => item.id);
-    router.replace(next.length ? `${pathname}?${new URLSearchParams({ id: next.join(",") }).toString()}` : pathname);
+    const base = basePath();
+    const cleanPath = base && pathname.startsWith(base) ? pathname.slice(base.length) : pathname;
+    router.replace(next.length ? `${cleanPath}?${new URLSearchParams({ id: next.join(",") }).toString()}` : cleanPath);
   };
 
   if (selected.length < 2) {

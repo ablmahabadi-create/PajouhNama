@@ -25,7 +25,18 @@ npm run build
 npm run start
 ```
 
-`next start` به میزبان سازگار با Node نیاز دارد؛ GitHub Pages به‌تنهایی SSR/ISR را اجرا نمی‌کند. برای دامنهٔ واقعی `NEXT_PUBLIC_SITE_URL` را تنظیم کنید و فقط در صورت آمادگی عمومی `NEXT_PUBLIC_INDEXING=1` را فعال کنید (الگوی `.env.example`).
+`next start` به میزبان سازگار با Node نیاز دارد. برای دامنهٔ واقعی `NEXT_PUBLIC_SITE_URL` را تنظیم کنید و فقط در صورت آمادگی عمومی `NEXT_PUBLIC_INDEXING=1` را فعال کنید (الگوی `.env.example`).
+
+## GitHub Pages
+
+نسخهٔ زنده از شاخهٔ `gh-pages` در https://ablmahabadi-create.github.io/PajouhNama/ منتشر می‌شود. هر push روی `main` گردش‌کار `.github/workflows/deploy-pages.yml` را اجرا می‌کند که خروجی استاتیک را با `npm run build:pages` (مسیر پایه `/PajouhNama`) می‌سازد و `out/` را روی `gh-pages` می‌گذارد. برای پیش‌نمایش محلی:
+
+```sh
+npm run build:pages
+npm run preview:pages   # http://127.0.0.1:3200/PajouhNama/
+```
+
+در خروجی استاتیک، جست‌وجو، مقایسه، برنامه‌ریز و پوشه‌ها فیلترها را در مرورگر از URL می‌خوانند. صفحهٔ جزئیات پوشه با `/folders?folder=<id>` باز می‌شود. `npm run build` معمولی همچنان خروجی سرور Node می‌سازد.
 
 ## آزمون و مرورگر
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { localizedMetadata } from "@/domain/site";
 import { notFound } from "next/navigation";
 import { FoldersView } from "@/components/workspace-extra";
@@ -11,7 +12,7 @@ export default async function FoldersPage({ params }: { params: Promise<{ locale
   if (!isLocale(rawLocale)) notFound();
   const locale = rawLocale;
   const fa = locale === "fa";
-  return <><PageHeader eyebrow={fa ? "فضای شخصی" : "Personal workspace"} title={fa ? "پوشه‌ها" : "Folders"} description={fa ? "فرصت‌های ذخیره‌شده را دسته‌بندی کنید؛ پوشه‌ها فقط در همین مرورگر نگه داشته می‌شوند." : "Group saved opportunities; folders are kept only in this browser."} /><FoldersView items={opportunities} locale={locale} /></>;
+  return <><PageHeader eyebrow={fa ? "فضای شخصی" : "Personal workspace"} title={fa ? "پوشه‌ها" : "Folders"} description={fa ? "فرصت‌های ذخیره‌شده را دسته‌بندی کنید؛ پوشه‌ها فقط در همین مرورگر نگه داشته می‌شوند." : "Group saved opportunities; folders are kept only in this browser."} /><Suspense fallback={<p className="container content-section" role="status">…</p>}><FoldersView items={opportunities} locale={locale} /></Suspense></>;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {

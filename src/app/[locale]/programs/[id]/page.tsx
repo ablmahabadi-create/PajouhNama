@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProgramDetail } from "@/components/catalog-details";
-import { getProgram, label } from "@/domain/catalog";
+import { getProgram, label, programs } from "@/domain/catalog";
 import { localizedMetadata } from "@/domain/site";
-import { isLocale } from "@/i18n";
+import { isLocale, locales } from "@/i18n";
 
 interface ProgramParams {
   locale: string;
   id: string;
+}
+
+export function generateStaticParams() {
+  return locales.flatMap((locale) => programs.map((item) => ({ locale, id: item.id })));
 }
 
 export async function generateMetadata({ params }: { params: Promise<ProgramParams> }): Promise<Metadata> {

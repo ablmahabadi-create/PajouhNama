@@ -1,14 +1,24 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { OrganizationDetail } from "@/components/catalog-details";
-import { getOrganization, organizationPath } from "@/domain/catalog";
+import { getOrganization, organizations, organizationPath } from "@/domain/catalog";
 import { localizedMetadata } from "@/domain/site";
-import { isLocale } from "@/i18n";
+import { isLocale, locales } from "@/i18n";
 
 interface OrgParams {
   locale: string;
   id: string;
   slug: string;
+}
+
+export function generateStaticParams() {
+  return locales.flatMap((locale) =>
+    organizations.map((item) => ({
+      locale,
+      id: item.id,
+      slug: item.en.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+    })),
+  );
 }
 
 export async function generateMetadata({ params }: { params: Promise<OrgParams> }): Promise<Metadata> {

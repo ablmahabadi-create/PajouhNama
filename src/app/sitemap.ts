@@ -3,6 +3,8 @@ import { countries, disciplines, opportunities, organizationPath, organizations,
 import { siteUrl } from "@/domain/site";
 import { locales } from "@/i18n";
 
+export const dynamic = "force-static";
+
 const STATIC_PATHS = [
   "/",
   "/search",

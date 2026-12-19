@@ -13,7 +13,7 @@ Statuses are evidence-based and conservative. **PASS** means the named represent
 | TEST-05 | Multiple filters survive removing one filter | PASS (unit) | Unit test: removing the type filter keeps country, discipline and sort; results only grow |
 | TEST-06 | Shared result URL restores results and order in a new tab | PASS (unit) | Server reads all state from the URL; unit test rebuilds the same filters and gets the same items, order and total. New-tab browser case not separately run |
 | TEST-07 | Language switch preserves the same detail opportunity | PASS (rendered HTML) | Detail page language link keeps the same opportunity path (`/fa/opportunities/1/...`); query is appended after mount |
-| TEST-08 | Back from detail preserves filters and result position | NOT RUN | Full Back/Forward scenario not automated |
+| TEST-08 | Back from detail preserves filters and result position | PASS (browser) | Playwright: open a `q=energy&sort=deadline` result, go back from detail; URL, 12 results, query/sort fields and scroll position are restored |
 | TEST-09 | Guest can access the official reference without login | PARTIAL | Guest UI flows exist; external official reference not tested |
 | TEST-10 | Saved opportunity survives refresh | PASS (browser) | Detail save/reload Playwright flow (re-run 2026-12-19) |
 | TEST-11 | Removing a saved item does not delete the opportunity | PASS (unit) | Provider test: unsaving clears the saved list only; the record and its folder links stay recoverable |
@@ -21,7 +21,7 @@ Statuses are evidence-based and conservative. **PASS** means the named represent
 | TEST-13 | Save one opportunity in multiple folders without duplicates | PASS (unit) | Provider test: duplicate folder IDs collapse to one entry per folder |
 | TEST-14 | Compare two and three opportunities | PASS (component) | Component test renders 2 and 3 columns and removes a column, updating the shared URL |
 | TEST-15 | Differences-only comparison works | PASS (component) | Component test confirms identical rows are hidden and differing rows stay visible |
-| TEST-16 | Mobile comparison remains usable | NOT RUN | Dedicated mobile compare test not run |
+| TEST-16 | Mobile comparison remains usable | PASS (browser) | Playwright at 390×844: compare table for two opportunities is visible, has 3 header cells and no horizontal page overflow |
 | TEST-17 | Program total budget is not used as each proposal amount | PARTIAL | Data model exists; financial filter scenario remains |
 | TEST-18 | Rial and toman are distinguished | PASS (unit) | `format.test.ts`: IRR and IRT show separate labels in both locales |
 | TEST-19 | Different currencies are not compared without a valid rate | PASS (unit) | Unit test: amount sort does not rank across currencies and falls back to stable ID order; no rate is invented |
@@ -64,7 +64,7 @@ Statuses are evidence-based and conservative. **PASS** means the named represent
 | TEST-56 | Direct, refresh, Back and Forward routes checked | PARTIAL | Representative navigation tests; full matrix remains |
 | TEST-57 | Empty, error, incomplete and source-down states visible | PARTIAL | Some states exist; source-down/error matrix not complete |
 | TEST-58 | All internal links and active buttons checked | PARTIAL | 274 internal paths crawled from 46 seed pages with no broken links (2026-12-19); every button not exercised |
-| TEST-59 | Production build runs without JavaScript errors | PASS (browser) | Production build; Playwright 10/10 and smoke PASS on 2026-12-19 with no browser errors |
+| TEST-59 | Production build runs without JavaScript errors | PASS (browser) | Production server build and static export; Playwright 12/12 and smoke PASS on 2026-12-19 in both modes with no browser errors |
 | TEST-60 | Final ZIP is extracted and extracted version retested | NOT RUN | Final package extraction/execution pending |
 | TEST-61 | Clean checkout, locked install, imports, lint, typecheck, tests and build | PARTIAL | Local checks pass; clean-checkout and actual CI run pending |
 | TEST-62 | Migration, rollback, quota, corrupt data and concurrent sessions | PARTIAL | Legacy key migration stays idempotent across reload (unit); quota, rollback and concurrent sessions remain not run |

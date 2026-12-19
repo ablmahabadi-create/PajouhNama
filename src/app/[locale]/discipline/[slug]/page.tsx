@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DisciplineDetail } from "@/components/catalog-details";
-import { getDiscipline } from "@/domain/catalog";
+import { disciplines, getDiscipline } from "@/domain/catalog";
 import { localizedMetadata } from "@/domain/site";
-import { isLocale } from "@/i18n";
+import { isLocale, locales } from "@/i18n";
 
 interface DisciplineParams {
   locale: string;
   slug: string;
+}
+
+export function generateStaticParams() {
+  return locales.flatMap((locale) => disciplines.map((item) => ({ locale, slug: item.id })));
 }
 
 export async function generateMetadata({ params }: { params: Promise<DisciplineParams> }): Promise<Metadata> {

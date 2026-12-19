@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NextIntlClientProvider } from "next-intl";
 import { SiteShell } from "@/components/site-shell";
 import { WorkspaceProvider } from "@/components/workspace-provider";
 import { demoRobots } from "@/domain/site";
 import { isLocale, locales } from "@/i18n";
-import { getLocaleMessages } from "@/i18n/messages";
 
 interface LocaleLayoutProps {
   children: React.ReactNode;
@@ -33,10 +31,8 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <NextIntlClientProvider locale={locale} messages={getLocaleMessages(locale)} timeZone="UTC">
-      <WorkspaceProvider locale={locale}>
-        <SiteShell locale={locale}>{children}</SiteShell>
-      </WorkspaceProvider>
-    </NextIntlClientProvider>
+    <WorkspaceProvider locale={locale}>
+      <SiteShell locale={locale}>{children}</SiteShell>
+    </WorkspaceProvider>
   );
 }

@@ -150,7 +150,7 @@ test("folders, saved searches and local notifications work end to end", async ({
 
   await page.goto("/en/folders");
   await page.getByRole("link", { name: "Shortlist" }).click();
-  await expect(page).toHaveURL(/\/en\/folders\/folder-/);
+  await expect(page).toHaveURL(/\/en\/folders\?folder=folder-/);
   await expect(page.locator(".opportunity-card").first()).toBeVisible();
 
   await page.goto("/en/search?q=energy");
@@ -213,6 +213,40 @@ test("demo SEO policy, canonical, hreflang, robots and sitemap are reproducible"
   const sitemap = await (await page.request.get("/sitemap.xml")).text();
   expect(sitemap).toContain("/en/search");
   expect(sitemap).toContain("/fa/opportunities/");
+});
+
+test("back from detail keeps search filters and result position (TEST-08)", async ({ page }) => {
+  await page.goto("/en/search?q=energy&sort=deadline");
+  const cards = page.locator(".opportunity-card h3 a");
+  await expect(cards).toHaveCount(12);
+  const target = cards.nth(6);
+  await target.scrollIntoViewIfNeeded();
+  await target.click();
+  await expect(page.locator(".detail-actions")).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/en\/search\?q=energy&sort=deadline/);
+  await expect(cards).toHaveCount(12);
+  await expect(page.locator("#search-query")).toHaveValue("energy");
+  await expect(page.locator(".sort-select")).toHaveValue("deadline");
+  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+});
+
+test("mobile comparison stays usable without page overflow (TEST-16)", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/en/opportunities");
+  const hrefs = await page
+    .locator(".opportunity-card h3 a")
+    .evaluateAll((anchors) => anchors.slice(0, 2).map((anchor) => anchor.getAttribute("href") || ""));
+  const ids = hrefs.map((href) => {
+    const parts = href.split("/").filter(Boolean);
+    return parts[parts.indexOf("opportunities") + 1];
+  });
+  expect(ids.every(Boolean)).toBe(true);
+  await page.goto(`/en/compare?id=${ids.join(",")}`);
+  await expect(page.locator(".table-scroll table")).toBeVisible();
+  await expect(page.locator("table thead th")).toHaveCount(3);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
 });
 
 test("axe reports no serious or critical violations on key pages", async ({ page }) => {

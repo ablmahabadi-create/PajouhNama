@@ -20,8 +20,6 @@ export const viewport: Viewport = {
 };
 
 const base = basePath();
-// Static export has no request headers, so set lang/dir from the URL before paint.
-const localeScript = `(function(){try{var m=location.pathname.match(/\\/(fa|en)(\\/|$)/);var l=m?m[1]:"fa";var d=document.documentElement;d.lang=l;d.dir=l==="fa"?"rtl":"ltr";}catch(e){}})();`;
 const fontFace = `@font-face{font-family:"Vazirmatn";src:url("${base}/assets/vazirmatn-arabic-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap;}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -29,7 +27,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fa" dir="rtl" data-theme="light" suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: fontFace }} />
-        <script dangerouslySetInnerHTML={{ __html: localeScript }} />
       </head>
       <body>
         <LegacyHashBridge />

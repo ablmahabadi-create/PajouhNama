@@ -365,8 +365,16 @@ function applyTheme(theme: WorkspaceState["theme"]): void {
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-color-scheme: dark)").matches;
   const dark = theme === "dark" || (theme === "system" && prefersDark);
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.documentElement.style.colorScheme = dark ? "dark" : "light";
+  const root = document.documentElement;
+  const target = dark ? "dark" : "light";
+  // Skip writes that would not change anything, so the initial hydration on
+  // static pages is not interrupted by attribute changes.
+  if (root.dataset.theme !== target) root.dataset.theme = target;
+  if (dark) {
+    if (root.style.colorScheme !== "dark") root.style.colorScheme = "dark";
+  } else if (root.style.colorScheme && root.style.colorScheme !== "light") {
+    root.style.colorScheme = "light";
+  }
 }
 
 function persistWorkspace(state: WorkspaceState, locale: Locale): void {
@@ -395,9 +403,10 @@ function persistWorkspace(state: WorkspaceState, locale: Locale): void {
         ];
       }),
     );
-    // Keep non-saved entries (notes/status) that already exist in storage.
+    // Keep notes and other status for items that are no longer saved, but mark
+    // them as not saved so a reload does not bring back an unsaved record.
     for (const [id, value] of Object.entries(previousSaved)) {
-      if (!saved[id]) saved[id] = value;
+      if (!saved[id]) saved[id] = { ...record(value), isSaved: false };
     }
     const follows = { ...record(personal.follows), opportunities: state.watchlist };
     const next = {

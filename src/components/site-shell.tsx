@@ -72,6 +72,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
   const { theme, setTheme, saved, compare, notifications } = useWorkspace();
   const unread = notifications.filter((notification) => !notification.read).length;
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const menuButtonRef = React.useRef<HTMLButtonElement>(null);
   const [query, setQuery] = React.useState("");
   const t = copy[locale];
   const otherLocale: Locale = locale === "fa" ? "en" : "fa";
@@ -83,9 +84,22 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
   }, [pathname]);
 
   React.useEffect(() => {
+    // Keep the document language in sync with the active locale after hydration.
+    // Static export HTML is rewritten per locale at build time (scripts/build-pages.mjs).
+    // Only write when the value differs, so hydration is not disturbed.
+    const root = document.documentElement;
+    const direction = locale === "fa" ? "rtl" : "ltr";
+    if (root.lang !== locale) root.lang = locale;
+    if (root.dir !== direction) root.dir = direction;
+  }, [locale]);
+
+  React.useEffect(() => {
     if (!menuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
@@ -146,6 +160,7 @@ export function SiteShell({ locale, children }: { locale: Locale; children: Reac
               {t.switch}
             </Link>
             <button
+              ref={menuButtonRef}
               type="button"
               className="menu-button"
               aria-expanded={menuOpen}

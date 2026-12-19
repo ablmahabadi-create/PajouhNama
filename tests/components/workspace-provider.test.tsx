@@ -124,8 +124,9 @@ describe("WorkspaceProvider storage and migration", () => {
     await waitFor(() => {
       expect(screen.getByTestId("counts").textContent).toBe("true-0-0-0-0-0");
       const state = storedState();
-      // The public record is never deleted; only the personal save flag changes.
-      expect(state.personal.saved["1"].isSaved).toBe(true);
+      // The public record is never deleted; only the personal save flag changes,
+      // so a reload does not bring an unsaved record back as saved.
+      expect(state.personal.saved["1"].isSaved).toBe(false);
       // Folder links stay recoverable even after the item leaves the saved list.
       expect(state.personal.saved["1"].folderIds).toEqual(["folder-x", "folder-y"]);
     });

@@ -23,6 +23,31 @@ function changeDescription(value: ChangeEvent["description"], locale: Locale): s
   return label(value, locale);
 }
 
+function sourceAccessLabel(item: Opportunity, locale: Locale): string {
+  const fa = locale === "fa";
+  if (item.linkBroken) return fa ? "لینک خراب" : "Broken link";
+  switch (item.sourceAccess) {
+    case "available":
+      return fa ? "در دسترس" : "Available";
+    case "unavailable":
+      return fa ? "در دسترس نیست" : "Unavailable";
+    default:
+      return fa ? "نامشخص" : "Unknown";
+  }
+}
+
+function sourceNotice(item: Opportunity, locale: Locale): string {
+  const fa = locale === "fa";
+  if (item.linkBroken) {
+    return fa
+      ? "هشدار منبع: لینک منبع در آخرین بررسی خراب بود. این وضعیت به معنی لغو فراخوان نیست؛ رکورد حفظ می‌شود و وضعیت پذیرش جداگانه است."
+      : "Source warning: the source link was broken at the last check. This does not mean the call is cancelled; the record is kept and acceptance status is separate.";
+  }
+  return fa
+    ? "هشدار منبع: صفحه منبع در آخرین بررسی در دسترس نبود. این وضعیت به معنی لغو فراخوان نیست؛ رکورد حفظ می‌شود و وضعیت پذیرش جداگانه است."
+    : "Source warning: the source page was unavailable at the last check. This does not mean the call is cancelled; the record is kept and acceptance status is separate.";
+}
+
 export function OpportunityDetail({ item, locale }: { item: Opportunity; locale: Locale }) {
   const fa = locale === "fa";
   const title = fa ? item.fa : item.en;
@@ -60,6 +85,11 @@ export function OpportunityDetail({ item, locale }: { item: Opportunity; locale:
             {applicationUrl ? <a className="button button-primary" href={applicationUrl} target="_blank" rel="noopener noreferrer">{fa ? "باز کردن مسیر اقدام نمونه" : "Open sample application path"}</a> : <span className="button button-ghost" aria-disabled="true">{fa ? "مسیر اقدام اعلام نشده" : "Application path not stated"}</span>}
             {sourceUrl && <a className="button button-ghost" href={sourceUrl} target="_blank" rel="noopener noreferrer">{fa ? "منبع نمونه" : "Sample source"}</a>}
           </div>
+          {(item.linkBroken || item.sourceAccess === "unavailable") && (
+            <p className="field-error source-notice" role="alert" data-source-status={item.linkBroken ? "broken_link" : "unavailable"}>
+              {sourceNotice(item, locale)}
+            </p>
+          )}
           {item.mandatoryPreRegistrationPassed && (
             <p className="field-error" role="alert">
               {fa
@@ -140,6 +170,7 @@ export function OpportunityDetail({ item, locale }: { item: Opportunity; locale:
               <div><dt>{fa ? "مهلت" : "Deadline"}</dt><dd>{deadline}</dd></div>
               <div><dt>{fa ? "آخرین بررسی" : "Last reviewed"}</dt><dd>{item.lastReviewedAt ? formatShortDate(item.lastReviewedAt, locale) : (fa ? "نامشخص" : "Unknown")}</dd></div>
               <div><dt>{fa ? "وضعیت اعتبار" : "Data validity"}</dt><dd>{formatStatus(item.dataValidity, locale)}</dd></div>
+              <div><dt>{fa ? "دسترسی به منبع" : "Source access"}</dt><dd>{sourceAccessLabel(item, locale)}</dd></div>
               <div><dt>{fa ? "زبان proposal" : "Proposal language"}</dt><dd>{item.acceptedProposalLanguages?.join(", ") || "—"}</dd></div>
             </dl>
           </section>

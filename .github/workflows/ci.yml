@@ -1,0 +1,49 @@
+name: frontend-v3
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      # Playwright starts and stops its own webServer; no blocking dev server here.
+      - run: npm run test:e2e
+      - name: Run production smoke test
+        run: |
+          ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3000 > /tmp/pajouhnama-next.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3000/fa > /dev/null; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat /tmp/pajouhnama-next.log
+            exit 1
+          fi
+          npm run smoke
+          NEXT_BASE_URL=http://127.0.0.1:3000 npm run check:links
+      - name: Package reproducible source ZIP
+        run: npm run package:zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PajouhNama-Frontend-v3
+          path: PajouhNama-Frontend-v3.zip

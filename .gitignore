@@ -1,2 +1,15 @@
 _binrestore/
 node_modules/
+.next/
+out/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+build.log
+.env
+.env.local
+.env.production
+*.zip
+.DS_Store

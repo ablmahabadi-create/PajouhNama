@@ -5,7 +5,7 @@ import { initModal, closeModal, toast, announce } from "./core/dom.js";
 import { applyTheme, renderChrome, bindChrome, bindQuickActions, closeDrawer, openDrawer } from "./ui/shell.js";
 import { refresh, setRefresher, setChromeUpdater, updateChrome, takeRenderOpts } from "./core/refresh.js";
 import { subscribe, getState } from "./core/store.js";
-import { resolvePage } from "./pages/index.js";
+import { resolvePage } from "./legacy-pages/index.js";
 import { toggleCompare, markNotificationRead } from "./services/personal.js";
 
 let currentRoute = null;

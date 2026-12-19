@@ -1,111 +1,30 @@
-import * as React from "react";
-import { useParams, usePathname, useSearchParams, useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import type { Locale } from "@/i18n";
-import { searchOpportunities } from "@/services/search-service";
-import type { FilterState } from "@/domain/models";
+import type { Metadata } from "next";
+import { localizedMetadata } from "@/domain/site";
+import { notFound } from "next/navigation";
+import { CompareExperience } from "@/components/compare-experience";
+import { PageHeader } from "@/components/ui";
+import { opportunities } from "@/domain/catalog";
+import { isLocale } from "@/i18n";
 
-export default function ComparePage({
+export default async function ComparePage({
   params,
+  searchParams,
 }: {
-  params: Promise<{ locale: Locale }>;
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { locale } = React.use(params);
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const t = useTranslations();
+  const [{ locale: rawLocale }, query] = await Promise.all([params, searchParams]);
+  if (!isLocale(rawLocale)) notFound();
+  const locale = rawLocale;
+  const fa = locale === "fa";
+  const rawIds = Array.isArray(query.id) ? query.id : query.id ? [query.id] : [];
+  const initialIds = Array.from(new Set(rawIds.flatMap((value) => value.split(",")).filter(Boolean))).slice(0, 3);
+  const items = opportunities;
+  return <><PageHeader eyebrow={fa ? "تصمیم آگاهانه" : "Informed decision"} title={fa ? "مقایسه فرصت‌های پژوهشی" : "Compare research opportunities"} description={fa ? "حداقل دو و حداکثر سه فرصت را کنار هم ببینید. مبالغ با ارز متفاوت بدون نرخ تبدیل مقایسه نمی‌شوند." : "Compare at least two and up to three opportunities side by side. Amounts in different currencies are not compared without a valid rate."} /><section className="container content-section"><CompareExperience items={items} initialIds={initialIds} locale={locale} /></section></>;
+}
 
-  // Get IDs from URL
-  const ids = searchParams.getAll("id");
-  const [firstId, secondId] = ids.length >= 2 ? [ids[0], ids[1]] : [ids[0] || "", ""];
-
-  // Load opportunities
-  const [opp1, opp2] = React.useState<typeof getOpportunityById("")[]>(() => {
-    if (firstId) return [getOpportunityById(firstId), null];
-    return [null, null];
-  });
-
-  React.useEffect(() => {
-    if (firstId) {
-      const opp = getOpportunityById(firstId);
-      // Also load second if available
-      if (secondId) {
-        router.push(`${pathname}?id=${firstId}&id=${secondId}`);
-      }
-    }
-  }, [firstId, secondId, pathname]);
-
-  return (
-    <section className="compare-page">
-      <header className="compare-header">
-        <h1>{t("common.compare")}</h1>
-        {firstId || secondId ? (
-          <p>{t("compare.selectTwoOpportunities")}</p>
-        ) : (
-          <p>{t("compare.noOpportunitiesSelected")}</p>
-        )}
-      </header>
-
-      {!firstId && !secondId ? (
-        <p>{t("compare.pleaseSelectTwo")}</p>
-      ) : opp1 || opp2 ? (
-        <div className="compare-grid">
-          {opp1 && (
-            <div className="compare-card">
-              <h3>{opp1.title}{locale === "fa" ? ` (${opp1.titleFa || ""})` : ""}</h3>
-              <p>{opp1.summary}{locale === "fa" ? ` || ${opp1.summaryFa || ""}` : ""}</p>
-              <dl>
-                <dt>{t("common.organization")}:</dt>
-                <dd>{opp1.organization}</dd>
-                <dt>{t("common.country")}:</dt>
-                <dd>{opp1.country}</dd>
-                <dt>{t("common.discipline")}:</dt>
-                <dd>{opp1.discipline}</dd>
-                <dt>{t("opportunity.amount")}:</dt>
-                <dd>{opp1.amount} {opp1.currency}</dd>
-                <dt>{t("opportunity.deadline")}:</dt>
-                <dd>{opp1.deadline ? new Date(opp1.deadline).toLocaleDateString() : "-"}</dd>
-              </dl>
-            </div>
-          )}
-
-          {opp2 && (
-            <div className="compare-card">
-              <h3>{opp2.title}{locale === "fa" ? ` (${opp2.titleFa || ""})` : ""}</h3>
-              <p>{opp2.summary}{locale === "fa" ? ` || ${opp2.summaryFa || ""}` : ""}</p>
-              <dl>
-                <dt>{t("common.organization")}:</dt>
-                <dd>{opp2.organization}</dd>
-                <dt>{t("common.country")}:</dt>
-                <dd>{opp2.country}</dd>
-                <dt>{t("common.discipline")}:</dt>
-                <dd>{opp2.discipline}</dd>
-                <dt>{t("opportunity.amount")}:</dt>
-                <dd>{opp2.amount} {opp2.currency}</dd>
-                <dt>{t("opportunity.deadline")}:</dt>
-                <dd>{opp2.deadline ? new Date(opp2.deadline).toLocaleDateString() : "-"}</dd>
-              </dl>
-            </end>
-          )}
-        </div>
-
-        <section className="compare-differences">
-          <h2>{t("compare.differences")}</h2>
-          <ul>
-            <li>{t("compare.deadlineComparison", {
-              d1: opp1?.deadline ? new Date(opp1.deadline).toLocaleDateString() : "N/A",
-              d2: opp2?.deadline ? new Date(opp2.deadline).toLocaleDateString() : "N/A",
-            })}</li>
-            <li>{t("compare.amountComparison", {
-              a1: opp1?.amount || "0",
-              a2: opp2?.amount || "0",
-            })}</li>
-          </ul>
-        </section>
-      ) : (
-        <p>{t("compare.loadingData")}</p>
-      )}
-    </section>
-  );
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale: rawLocale } = await params;
+  const locale = isLocale(rawLocale) ? rawLocale : "fa";
+  return localizedMetadata(locale, "/compare", locale === "fa" ? "مقایسه فرصت‌ها" : "Compare opportunities", locale === "fa" ? "نسخه نمایشی پژوه‌نما با داده‌های فرضی؛ بدون بک‌اند و اتصال زنده." : "PajouhNama demo with fictional data; no backend or live connection.");
 }

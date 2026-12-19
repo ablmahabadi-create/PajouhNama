@@ -1,44 +1,42 @@
-"use client";
-
-import * as React from "react";
-import type { Locale } from "@/i18n";
-import { useRouter, usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { NextIntlClientProvider } from "next-intl";
+import { SiteShell } from "@/components/site-shell";
+import { WorkspaceProvider } from "@/components/workspace-provider";
+import { demoRobots } from "@/domain/site";
+import { isLocale, locales } from "@/i18n";
 import { getLocaleMessages } from "@/i18n/messages";
 
-export default function LocaleLayout({
-  children,
-  params,
-}: {
+interface LocaleLayoutProps {
   children: React.ReactNode;
-  params: Promise<{ locale: Locale }>;
-}) {
-  const { locale } = React.use(params);
-  const router = useRouter();
-  const pathname = usePathname();
-  const t = useTranslations();
+  params: Promise<{ locale: string }>;
+}
 
-  React.useEffect(() => {
-    const messages = getLocaleMessages(locale);
-    document.documentElement.lang = locale;
-    document.documentElement.dir = locale === "fa" ? "rtl" : "ltr";
-  }, [locale]);
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
 
+export async function generateMetadata({ params }: LocaleLayoutProps): Promise<Metadata> {
+  const { locale } = await params;
+  const lang = isLocale(locale) ? locale : "fa";
+  return {
+    title: lang === "fa" ? "پژوه‌نما | کشف فرصت‌های پژوهشی" : "PajouhNama | Research opportunities",
+    description:
+      lang === "fa"
+        ? "جست‌وجو، مقایسه و پیگیری فرصت‌های پژوهشی؛ نسخه نمایشی با داده‌های فرضی."
+        : "Search, compare and track research opportunities; demo with fictional data.",
+    robots: demoRobots(),
+  };
+}
+
+export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
   return (
-    <html lang={locale} dir={locale === "fa" ? "rtl" : "ltr"}>
-      <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
-        <meta name="theme-color" content="#007c70" />
-        <title>{t("app.name")} | {t("app.tagline")}</title>
-      </head>
-      <body className={locale === "fa" ? "rtl" : "ltr"}>
-        <a href="#main-content" className="skip-link">
-          {t("common.skipToContent")}
-        </a>
-        <main id="main-content">{children}</main>
-      </body>
-    </html>
+    <NextIntlClientProvider locale={locale} messages={getLocaleMessages(locale)} timeZone="UTC">
+      <WorkspaceProvider locale={locale}>
+        <SiteShell locale={locale}>{children}</SiteShell>
+      </WorkspaceProvider>
+    </NextIntlClientProvider>
   );
 }

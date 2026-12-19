@@ -1,31 +1,21 @@
-import * as React from "react";
-import { useTranslations } from "next-intl";
-import type { Locale } from "@/i18n";
-import { MOCK_COUNTRIES } from "@/services/mock-data";
+import type { Metadata } from "next";
+import { localizedMetadata } from "@/domain/site";
+import { notFound } from "next/navigation";
+import { CountryCard } from "@/components/catalog-cards";
+import { PageHeader } from "@/components/ui";
+import { countries } from "@/domain/catalog";
+import { isLocale } from "@/i18n";
 
-export default function CountriesPage({
-  params,
-}: {
-  params: Promise<{ locale: Locale }>;
-}) {
-  const { locale } = React.use(params);
-  const t = useTranslations();
+export default async function CountriesPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: rawLocale } = await params;
+  if (!isLocale(rawLocale)) notFound();
+  const locale = rawLocale;
+  const fa = locale === "fa";
+  return <><PageHeader eyebrow={fa ? "جغرافیای پژوهش" : "Research geography"} title={fa ? "کشورها و مناطق" : "Countries and regions"} description={fa ? "کشور حامی، کشور میزبان و محل اجرای پروژه مفاهیم جداگانه‌ای هستند." : "Sponsor country, host country, and project execution country are separate concepts."} /><section className="catalog-list container">{countries.map((item) => <CountryCard key={item.code} item={item} locale={locale} />)}</section></>;
+}
 
-  return (
-    <section className="countries-page">
-      <header className="countries-header">
-        <h1>{t("countries.title")}</h1>
-      </header>
-      <main className="countries-main">
-        <ul className="countries-list">
-          {MOCK_COUNTRIES.map((c) => (
-            <li key={c.code} className="country-item">
-              <span>{c.flag} {c.name}</span>
-              <span>{locale === "fa" ? ` (${c.nameFa || ""})` : ""}</span>
-            </li>
-          ))}
-        </ul>
-      </main>
-    </section>
-  );
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale: rawLocale } = await params;
+  const locale = isLocale(rawLocale) ? rawLocale : "fa";
+  return localizedMetadata(locale, "/countries", locale === "fa" ? "کشورها" : "Countries", locale === "fa" ? "نسخه نمایشی پژوه‌نما با داده‌های فرضی؛ بدون بک‌اند و اتصال زنده." : "PajouhNama demo with fictional data; no backend or live connection.");
 }

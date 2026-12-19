@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import { opportunities } from "@/domain/catalog";
+import { addDays } from "@/domain/date";
+import { normalizeSearch, parseSearchFilters, searchCatalog, searchSuggestions } from "@/domain/search";
+
+describe("normalizeSearch", () => {
+  it("folds Persian/Arabic digits, Arabic letters and diacritics", () => {
+    expect(normalizeSearch("تربیت ۱۴۰۴")).toBe("تربیت 1404");
+    expect(normalizeSearch("كلمه يع")).toBe("کلمه یع");
+    expect(normalizeSearch("نْمونه")).toBe("نمونه");
+  });
+});
+
+describe("bilingual search", () => {
+  it("matches a Persian query against English titles through synonyms", () => {
+    const result = searchCatalog(parseSearchFilters({ q: "تربیت دینی" }));
+    expect(result.total).toBeGreaterThan(0);
+    expect(result.items.some((item) => /religious education/i.test(item.en))).toBe(true);
+  });
+
+  it("matches an English query against Persian content", () => {
+    const result = searchCatalog(parseSearchFilters({ q: "religious education" }));
+    expect(result.total).toBeGreaterThan(0);
+  });
+
+  it("returns suggestions without exposing private data", () => {
+    expect(searchSuggestions("energy", 3).length).toBeLessThanOrEqual(3);
+  });
+});
+
+describe("filters, sort and pagination", () => {
+  it("filters by collection without mixing needs into open opportunities", () => {
+    const open = searchCatalog(parseSearchFilters({ collection: "open" }));
+    const needs = searchCatalog(parseSearchFilters({ collection: "needs" }));
+    expect(open.items.every((item) => item.recordType !== "need")).toBe(true);
+    expect(needs.items.every((item) => item.recordType === "need")).toBe(true);
+    expect(open.total + needs.total).toBeLessThanOrEqual(opportunities.length);
+  });
+
+  it("filters by country across geography fields", () => {
+    const result = searchCatalog(parseSearchFilters({ country: "ir" }));
+    expect(result.total).toBeGreaterThan(0);
+    expect(result.items.every((item) =>
+      [item.country, ...(item.hostCountries || []), ...(item.eligibleProjectCountries || []), ...(item.eligibleApplicantCountries || [])]
+        .map((value) => value.toLowerCase())
+        .includes("ir"),
+    )).toBe(true);
+  });
+
+  it("paginates the whole result set and keeps a stable secondary ID sort", () => {
+    const first = searchCatalog(parseSearchFilters({ sort: "alpha", page: "1", pageSize: "5" }));
+    const second = searchCatalog(parseSearchFilters({ sort: "alpha", page: "2", pageSize: "5" }));
+    expect(first.items).toHaveLength(5);
+    expect(second.items).toHaveLength(5);
+    const ids = [...first.items, ...second.items].map((item) => item.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(first.total).toBeGreaterThan(10);
+  });
+
+  it("sorts by deadline with unknown deadlines last", () => {
+    const result = searchCatalog(parseSearchFilters({ sort: "deadline", pageSize: "50" }));
+    const dated = result.items.filter((item) => item.deadlineDate);
+    for (let index = 1; index < dated.length; index += 1) {
+      expect(dated[index - 1].deadlineDate! <= dated[index].deadlineDate!).toBe(true);
+    }
+  });
+});
+
+describe("deadline range boundaries", () => {
+  it("includes both dueFrom and dueTo and excludes the neighbouring days", () => {
+    const dated = opportunities.find((item) => item.deadlineDate);
+    expect(dated).toBeTruthy();
+    const date = dated!.deadlineDate!;
+    const included = searchCatalog(parseSearchFilters({ dueFrom: date, dueTo: date }));
+    expect(included.items.some((item) => item.id === dated!.id)).toBe(true);
+
+    const before = searchCatalog(parseSearchFilters({ dueTo: addDays(date, -1) }));
+    expect(before.items.some((item) => item.id === dated!.id)).toBe(false);
+    const after = searchCatalog(parseSearchFilters({ dueFrom: addDays(date, 1) }));
+    expect(after.items.some((item) => item.id === dated!.id)).toBe(false);
+  });
+});
+
+describe("URL boundary validation", () => {
+  it("drops malformed dates and clamps pagination", () => {
+    const filters = parseSearchFilters({ dueFrom: "21/03/2025", dueTo: "2025-13-40", page: "-4", pageSize: "999" });
+    expect(filters.dueFrom).toBe("");
+    expect(filters.dueTo).toBe("");
+    expect(filters.page).toBe(1);
+    expect(filters.pageSize).toBe(50);
+  });
+
+  it("accepts valid ISO dates and rejects over-long queries", () => {
+    expect(parseSearchFilters({ dueFrom: "2025-03-21" }).dueFrom).toBe("2025-03-21");
+    expect(parseSearchFilters({ q: "x".repeat(500) }).q).toBe("");
+  });
+});

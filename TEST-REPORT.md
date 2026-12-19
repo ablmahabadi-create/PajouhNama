@@ -41,6 +41,14 @@ The mandatory TEST-01–TEST-68 list is broader than the automated suites above.
 | Responsive and accessibility | Partially verified | 320px smoke/overflow checks and axe on key pages pass; full manual keyboard, screen-reader, focus and dark-mode review is not complete. |
 | Production and delivery | Partially verified | Production build, extracted-ZIP build and browser runs pass; actual GitHub Actions execution remains pending. |
 
+### Latest acceptance tests (2026-12-19, this session)
+
+- Added `tests/e2e/acceptance.spec.ts` covering TEST-51..TEST-58 and TEST-68 (keyboard-only search/filter/detail, dialog focus, light/dark on every page, bilingual rendering, 320px overflow, direct/refresh/Back/Forward, empty/error/incomplete/source-down states, button clicks, interaction parity/races/persistence/focus).
+- TEST-51 PASS and TEST-52 PASS in Playwright (dev server on 127.0.0.1:3000).
+- Hydration fix: `src/components/site-shell.tsx` and `src/components/workspace-provider.tsx` now only write html attributes/styles when the value differs.
+- Added favicon `src/app/icon.svg`.
+- TEST-53..TEST-58 and TEST-68 tests exist but were not run to completion in this session (TEST-53 started, then interrupted). `REQUIREMENTS-MATRIX.md` updated with these statuses.
+
 ## Not run / deferred
 
 - Firefox and WebKit browser runs.

@@ -16,7 +16,7 @@ This file records the confirmed issues addressed in the active Next.js refresh. 
 | P2-02 | Medium | Build emitted autoprefixer mixed-support warnings. | Replaced the affected `align-items: end` declarations with `flex-end`. | Final production build has no autoprefixer warning. |
 | P2-03 | Medium | CI production server failed after the dev webServer overwrote `.next`; smoke/link-check diagnosis was also unclear. | Direct Next webServer, separate production port 3100, production rebuild after E2E, and `always()` cleanup with separate smoke/link steps. | Equivalent local CI sequence passes; remote result is tracked on PR #1. |
 | P2-04 | Medium | A folder link rendered from hydrated local state could occasionally ignore an immediate click. | Folder navigation uses native anchors so it works before/after hydration; the browser test also waits for the destination URL. | Repeated full Playwright runs pass (three consecutive runs). |
-| P2-05 | Medium | Source ZIP could omit the active `coverage` route because the test-output ignore rule was too broad. | Restricted generated-directory exclusions to the repository root and added required-archive-file assertions. | Extracted source diff and 76-page build pass. |
+| P2-05 | Medium | Source ZIP omitted the active `coverage` route because `.gitignore` and packaging exclusions matched nested directories named `coverage`. | Anchored the ignore rule to `/coverage/`, restricted packaging exclusions to the repository root, added required-archive-file assertions, and verified a clean checkout. | Clean-checkout ZIP and 76-page build pass. |
 
 ## Open verification risks
 

@@ -1,0 +1,5 @@
+User-Agent: *
+Disallow: /
+
+Host: https://ablmahabadi-create.github.io/PajouhNama
+Sitemap: https://ablmahabadi-create.github.io/PajouhNama/sitemap.xml

@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
+import * as React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { WorkspaceProvider, useWorkspace } from "@/components/workspace-provider";
 
 function Probe() {
   const workspace = useWorkspace();
+  const [folderId, setFolderId] = React.useState("");
   return (
     <div>
       <output data-testid="counts">{`${workspace.ready}-${workspace.saved.length}-${workspace.tasks.length}-${workspace.notes.length}-${workspace.folders.length}-${workspace.history.length}`}</output>
@@ -15,6 +17,11 @@ function Probe() {
       <button type="button" onClick={() => workspace.toggleWatch("1")}>watch</button>
       <button type="button" onClick={() => workspace.saveSearch({ name: "Energy", q: "energy", filters: { q: "energy", collection: "all", countries: [], disciplines: [], types: [], sort: "relevance", dueFrom: "", dueTo: "", expand: false } })}>search</button>
       <button type="button" onClick={() => workspace.pushNotification({ type: "test", title: "Sample alert" })}>notify</button>
+      <button type="button" onClick={() => workspace.pushNotification({ type: "extension", title: "Deadline extended", opportunityId: "1" })}>notify-ext</button>
+      <button type="button" onClick={() => setFolderId(workspace.createFolder({ name: "Old name" }))}>create-old</button>
+      <button type="button" onClick={() => folderId && workspace.updateFolder(folderId, { name: "New name" })}>rename-old</button>
+      <button type="button" onClick={() => folderId && workspace.deleteFolder(folderId)}>delete-old</button>
+      <button type="button" onClick={() => folderId && workspace.setFolderMembership("1", [folderId])}>assign-old</button>
       <button type="button" onClick={() => workspace.toggleDocumentChecklist("1", "doc-a")}>doc-1a</button>
       <button type="button" onClick={() => workspace.toggleDocumentChecklist("1", "doc-b")}>doc-1b</button>
       <button type="button" onClick={() => workspace.toggleDocumentChecklist("2", "doc-a")}>doc-2a</button>
@@ -122,6 +129,35 @@ describe("WorkspaceProvider storage and migration", () => {
       // Folder links stay recoverable even after the item leaves the saved list.
       expect(state.personal.saved["1"].folderIds).toEqual(["folder-x", "folder-y"]);
     });
+  });
+
+  it("creates, renames and deletes folders without deleting saved items (TEST-12)", async () => {
+    render(<WorkspaceProvider locale="en"><Probe /></WorkspaceProvider>);
+    await waitFor(() => expect(screen.getByTestId("counts").textContent).toContain("true"));
+    fireEvent.click(screen.getByText("toggle"));
+    fireEvent.click(screen.getByText("create-old"));
+    await waitFor(() => expect(storedState().personal.folders[0]?.name).toBe("Old name"));
+    fireEvent.click(screen.getByText("assign-old"));
+    await waitFor(() => expect(Object.values(storedState().personal.folderMembership).flat()).toHaveLength(1));
+    fireEvent.click(screen.getByText("rename-old"));
+    await waitFor(() => expect(storedState().personal.folders[0]?.name).toBe("New name"));
+    fireEvent.click(screen.getByText("delete-old"));
+    await waitFor(() => {
+      const state = storedState();
+      expect(state.personal.folders).toEqual([]);
+      expect(state.personal.folderMembership).toEqual({});
+    });
+    expect(screen.getByTestId("counts").textContent).toContain("true-1-");
+  });
+
+  it("creates only one notification for the same event (TEST-25, TEST-44)", async () => {
+    render(<WorkspaceProvider locale="en"><Probe /></WorkspaceProvider>);
+    await waitFor(() => expect(screen.getByTestId("counts").textContent).toContain("true"));
+    fireEvent.click(screen.getByText("notify-ext"));
+    fireEvent.click(screen.getByText("notify-ext"));
+    fireEvent.click(screen.getByText("notify-ext"));
+    await waitFor(() => expect(storedState().personal.notifications).toHaveLength(1));
+    expect(storedState().personal.notifications[0].title).toBe("Deadline extended");
   });
 
   it("recovers from corrupt local storage without crashing (TEST-49)", async () => {

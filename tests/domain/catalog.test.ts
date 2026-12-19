@@ -38,6 +38,28 @@ describe("demo dataset", () => {
     expect(opportunities.some((item) => item.recordType === "need")).toBe(true);
     expect(opportunities.some((item) => item.recordType === "archive")).toBe(true);
   });
+
+  it("gives every programme child topic and previous round its own record (TEST-36, TEST-37)", () => {
+    const multiTopic = programs.filter((program) => (program.childIds || []).length > 1);
+    expect(multiTopic.length).toBeGreaterThan(0);
+    for (const program of multiTopic) {
+      for (const childId of program.childIds || []) {
+        const child = getOpportunity(String(childId));
+        expect(child, `child ${childId} of ${program.id}`).toBeTruthy();
+        expect(child!.id).not.toBe(program.id);
+        expect(child!.programId).toBe(program.id);
+      }
+    }
+    const withPreviousRound = programs.filter((program) => (program.previousRoundIds || []).length > 0);
+    expect(withPreviousRound.length).toBeGreaterThan(0);
+    for (const program of withPreviousRound) {
+      for (const roundId of program.previousRoundIds || []) {
+        const round = getOpportunity(String(roundId));
+        expect(round, `round ${roundId} of ${program.id}`).toBeTruthy();
+        expect(round!.id).not.toBe((program.childIds || [])[0]);
+      }
+    }
+  });
 });
 
 describe("catalog lookups", () => {

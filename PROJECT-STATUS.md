@@ -20,6 +20,7 @@ Integration and verification of the v3 refresh. The active application uses `src
 
 ## Verified checkpoints
 
+- 2026-12-19 (third batch): notification deduplication plus filter, URL round-trip, folder lifecycle, compare component and programme/round tests. `npm run lint`, `npm run typecheck`, `npm run build` (76 pages) and Vitest **8 files / 65 tests** passed; production HTML checks confirmed the detail language link and programme links.
 - 2026-12-19 (second batch): fixed cancelled calls in open results, added the per-opportunity document checklist, pre-registration warning, extension history details, Share button and unknown-amount guard. `npm run lint`, `npm run typecheck`, `npm run build` (76 pages) and Vitest **7 files / 57 tests** passed; production HTML checks passed.
 - 2026-12-19 (first batch): `npm run lint`, `npm run typecheck` and `npm run build` (76 static pages) passed; Vitest **6 files / 46 tests passed**.
 - 2026-12-19: production HTML checks passed for close topics/expansion on `/fa/search`, the reversed-range alert and the `/en/calendar` pager/Today controls.
@@ -35,7 +36,7 @@ See `TEST-REPORT.md` and `PERFORMANCE-REPORT.md` for commands, environment and l
 
 ## Open / not complete
 
-- The complete TEST-01–TEST-68 acceptance matrix has not been executed end to end; do not interpret the passing suites as full contract certification. TEST-02, TEST-03, TEST-11, TEST-13, TEST-18, TEST-19, TEST-22, TEST-24, TEST-26, TEST-33, TEST-40 and TEST-49 are now PASS (unit/rendered HTML); TEST-23, TEST-62 and TEST-65 stay PARTIAL.
+- The complete TEST-01–TEST-68 acceptance matrix has not been executed end to end; do not interpret the passing suites as full contract certification. TEST-02, TEST-03, TEST-05, TEST-06, TEST-07, TEST-11, TEST-12, TEST-13, TEST-14, TEST-15, TEST-18, TEST-19, TEST-22, TEST-24, TEST-25, TEST-26, TEST-33, TEST-36, TEST-37, TEST-40, TEST-44 and TEST-49 are now PASS (unit/component/rendered HTML); TEST-23, TEST-62 and TEST-65 stay PARTIAL. Browser-only cases (TEST-08, TEST-16, TEST-51, TEST-52, TEST-53, TEST-56, TEST-57, TEST-58, TEST-68) need a working Chromium.
 - Firefox/WebKit, full manual keyboard/screen-reader review, all dark-mode pages, all internal buttons, concurrent-session migration, quota/corrupt-storage scenarios and every performance/SEO acceptance case remain not run or only partially covered.
 - Backend, real authentication, admin/editorial workflows, live data ingestion and real notifications are deferred by the frontend-only scope.
 - The first two GitHub Actions runs failed in the production-server phase; the dev webServer had overwritten `.next`. CI now rebuilds production after E2E and uses a separate production port. A later run passed smoke/link checks but exposed an ignored `coverage` route in the clean-checkout ZIP; that is fixed and the clean-checkout package passes. Remote CI status is tracked on PR #1.

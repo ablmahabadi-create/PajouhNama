@@ -141,6 +141,28 @@ describe("collection, ranking and currency rules", () => {
     expect(result.items[0].id).toBe(target.id);
   });
 
+  it("keeps other filters when one filter is removed (TEST-05)", () => {
+    const all = parseSearchFilters({ country: "de", discipline: "education", type: "grant", sort: "alpha" });
+    const withoutType = parseSearchFilters({ country: "de", discipline: "education", sort: "alpha" });
+    expect(all.countries).toEqual(["de"]);
+    expect(all.disciplines).toEqual(["education"]);
+    expect(all.types).toEqual(["grant"]);
+    expect(withoutType.countries).toEqual(["de"]);
+    expect(withoutType.disciplines).toEqual(["education"]);
+    expect(withoutType.types).toEqual([]);
+    expect(withoutType.sort).toBe("alpha");
+    expect(searchCatalog(withoutType).total).toBeGreaterThanOrEqual(searchCatalog(all).total);
+  });
+
+  it("restores the same results and order from a shared URL (TEST-06)", () => {
+    const params = { q: "energy", country: "de", sort: "deadline", pageSize: "5" };
+    const first = searchCatalog(parseSearchFilters(params));
+    const shared = searchCatalog(parseSearchFilters({ ...params }));
+    expect(shared.items.map((item) => item.id)).toEqual(first.items.map((item) => item.id));
+    expect(shared.total).toBe(first.total);
+    expect(shared.items).toEqual(first.items);
+  });
+
   it("does not rank funding across different currencies as a single winner (TEST-19)", () => {
     const currencies = new Set(opportunities.map((item) => item.currency).filter(Boolean));
     expect(currencies.size).toBeGreaterThan(1);

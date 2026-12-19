@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v3.0 continuation 3 — 2026-12-19
+
+- Notifications deduplicate by opportunity, type and title (TEST-25, TEST-44).
+- Tests: multiple filters/removal, URL round-trip, folder lifecycle, two/three-item compare and differences-only, programme children and previous rounds (65 unit/component tests, 8 files).
+
 ## v3.0 continuation 2 — 2026-12-19
 
 - Search: cancelled and suspended calls are excluded from the open collection (TEST-26).

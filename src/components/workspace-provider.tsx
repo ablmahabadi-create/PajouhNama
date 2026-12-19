@@ -629,22 +629,34 @@ export function WorkspaceProvider({ locale, children }: { locale: Locale; childr
         })),
       clearNotifications: () => setState((current) => ({ ...current, notifications: [] })),
       pushNotification: (input) =>
-        setState((current) => ({
-          ...current,
-          notifications: [
-            {
-              id: makeId("notif"),
-              type: input.type,
-              title: input.title,
-              body: input.body || "",
-              opportunityId: input.opportunityId || "",
-              createdAt: isoNow(),
-              read: false,
-              important: input.important === true,
-            },
-            ...current.notifications,
-          ].slice(0, 200),
-        })),
+        setState((current) => {
+          const opportunityId = input.opportunityId || "";
+          // One event creates one notification: the same opportunity, type and
+          // title are not duplicated across multiple saved searches or clicks.
+          const duplicate = current.notifications.some(
+            (notification) =>
+              notification.opportunityId === opportunityId &&
+              notification.type === input.type &&
+              notification.title === input.title,
+          );
+          if (duplicate) return current;
+          return {
+            ...current,
+            notifications: [
+              {
+                id: makeId("notif"),
+                type: input.type,
+                title: input.title,
+                body: input.body || "",
+                opportunityId,
+                createdAt: isoNow(),
+                read: false,
+                important: input.important === true,
+              },
+              ...current.notifications,
+            ].slice(0, 200),
+          };
+        }),
       recordView: (opportunityId) =>
         setState((current) => ({
           ...current,

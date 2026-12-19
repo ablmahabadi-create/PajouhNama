@@ -28,6 +28,8 @@ This file records the confirmed issues addressed in the active Next.js refresh. 
 | P2-09 | Medium | The active detail page had no share action (§44). | Added `ShareButton` using Web Share when available, otherwise copies the public page URL; no private data enters the link. | Rendered HTML check; browser click not run in this sandbox. |
 | P2-10 | Medium | An unknown amount status could still display a zero amount (TEST-33). | `formatAmount` returns not-stated for `amountStatus: "unknown"` before reading amounts. | Format unit tests for unknown, not-applicable, stated zero and programme budget. |
 
+| P2-11 | Medium | Generating watchlist alerts twice (or from several saved searches) created duplicate notifications for the same event (TEST-25, TEST-44). | `pushNotification` skips a notification with the same opportunity, type and title. | Provider test: three identical extension events create one notification. |
+
 ## Open verification risks
 
 No P0/P1 failure remains in the specific flows listed above. The complete TEST-01–TEST-68 matrix, full manual accessibility review, cross-browser runs, multi-session/quota/corrupt-storage migration cases and deployed performance/SEO checks are **not closed**. They remain verification work, not hidden PASS claims.

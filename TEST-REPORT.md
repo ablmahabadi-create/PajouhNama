@@ -7,7 +7,7 @@ Environment: local Linux sandbox, Node.js v22.22.3, npm 10.9.8, Next.js producti
 
 | Command | Result | Notes |
 | --- | --- | --- |
-| `npm test` | **PASS — 7 files, 57 tests** | Domain, validation, catalog, date, money format, near-topic/expansion, collection/ranking/currency and workspace/checklist/corrupt-storage/migration tests. |
+| `npm test` | **PASS — 8 files, 65 tests** | Domain, validation, catalog, date, money format, near-topic/expansion, collection/ranking/currency, compare component and workspace/checklist/folder/notification-dedup/storage tests. |
 | `npm run typecheck` | **PASS** | TypeScript strict check. |
 | `npm run lint` | **PASS** | Active application and final extracted source both pass. |
 | `npm run build` | **PASS — 76 static pages** | Production App Router build (latest run 2026-12-19 after the search/calendar/planner fixes). |

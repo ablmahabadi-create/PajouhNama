@@ -15,6 +15,7 @@ if (existsSync(infoPath)) {
   if (info.executablePath) {
     launchOptions = {
       executablePath: info.executablePath,
+      args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
       env: { ...process.env, LD_LIBRARY_PATH: info.ldLibraryPath || process.env.LD_LIBRARY_PATH },
     };
   }

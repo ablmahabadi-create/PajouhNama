@@ -58,12 +58,12 @@ Statuses are evidence-based and conservative. **PASS** means the named represent
 | TEST-50 | Export and delete personal information | PARTIAL | Controls exist; complete export/delete scenario not tested |
 | TEST-51 | Keyboard-only search, filter and detail use | PASS (browser) | Playwright `tests/e2e/acceptance.spec.ts`: Tab reaches search input, typing filters results, Enter opens detail, filter changes update the URL; 2026-12-19, dev server 127.0.0.1:3000 |
 | TEST-52 | Dialog focus is managed correctly | PASS (browser) | Playwright `tests/e2e/acceptance.spec.ts`: date picker opens on Enter and closes on Escape, focus returns to the trigger; 2026-12-19 |
-| TEST-53 | Light/dark mode checked on all pages | PARTIAL | Automated test exists in `tests/e2e/acceptance.spec.ts` (toggles theme on every route twice); not run to completion in this session (started, then interrupted) |
-| TEST-54 | All pages checked in Persian and English | PARTIAL | Automated test exists in `tests/e2e/acceptance.spec.ts` (checks `lang`/`dir` on every route in both locales); not run in this session |
-| TEST-55 | No unwanted horizontal overflow at 320px | PARTIAL | Automated test exists in `tests/e2e/acceptance.spec.ts` (checks 320px overflow on every route); not run in this session. Smoke already covers home at 320/390/1024/1440px in `fa` and `en` |
-| TEST-56 | Direct, refresh, Back and Forward routes checked | PARTIAL | Automated test exists in `tests/e2e/acceptance.spec.ts` (direct URL, refresh, Back/Forward keep state); not run in this session |
-| TEST-57 | Empty, error, incomplete and source-down states visible | PARTIAL | Automated test exists in `tests/e2e/acceptance.spec.ts` (checks empty/error/incomplete/source-down states); not run in this session |
-| TEST-58 | All internal links and active buttons checked | PARTIAL | Automated test exists in `tests/e2e/acceptance.spec.ts` (clicks visible buttons on key pages); 274 internal paths already crawled with no broken links (2026-12-19); not run in this session |
+| TEST-53 | Light/dark mode checked on all pages | PASS (browser) | Full acceptance run 2026-12-19 (production server): theme set via the settings select and the header button, persisted theme applied before first paint on all 94 collected routes in both locales, and every route differs between light and dark |
+| TEST-54 | All pages checked in Persian and English | PASS (browser) | Full acceptance run 2026-12-19: `lang`/`dir` verified on every collected route in fa and en without page errors |
+| TEST-55 | No unwanted horizontal overflow at 320px | PASS (browser) | Full acceptance run 2026-12-19: no horizontal overflow at 320px on every collected route; smoke still covers 320/390/1024/1440px in both locales |
+| TEST-56 | Direct, refresh, Back and Forward routes checked | PASS (browser) | Full acceptance run 2026-12-19: direct URL, refresh and Back/Forward keep state on the checked routes |
+| TEST-57 | Empty, error, incomplete and source-down states visible | PASS (browser) | Full acceptance run 2026-12-19: empty, error, incomplete and source-down states are visible on the checked routes |
+| TEST-58 | All internal links and active buttons checked | PASS (browser) | Full acceptance run 2026-12-19: all ~69 visible buttons across the 12 seed pages clicked after a stable-count wait with no failures or page errors; the 274-link crawl remains green |
 | TEST-59 | Production build runs without JavaScript errors | PASS (browser) | Production server build and static export; Playwright 12/12 and smoke PASS on 2026-12-19 in both modes with no browser errors |
 | TEST-60 | Final ZIP is extracted and extracted version retested | NOT RUN | Final package extraction/execution pending |
 | TEST-61 | Clean checkout, locked install, imports, lint, typecheck, tests and build | PARTIAL | Local checks pass; clean-checkout and actual CI run pending |
@@ -73,7 +73,7 @@ Statuses are evidence-based and conservative. **PASS** means the named represent
 | TEST-65 | Planner/calendar grid, all events and ICS timing/DST | PARTIAL | Grid/ICS unit, planner browser flow, paginated full event list with every event reachable and Today button; DST/exact-time zones remain |
 | TEST-66 | URL migration, HTTP statuses, no-JS content, SEO and sitemap | PARTIAL | Hash/404/metadata tests pass; 308/no-JS/full SEO cases remain |
 | TEST-67 | Performance regression with comparable baseline/trace | PARTIAL | Local Lighthouse `/fa` 2026-12-19: performance 84, accessibility 100, best-practices 96, SEO 58 (earlier run 90/100/100/58); no comparable baseline, trace or deployed measurement |
-| TEST-68 | Interaction parity, races, persistence and focus restoration | PARTIAL | Automated test exists in `tests/e2e/acceptance.spec.ts` (rapid clicks, persistence, focus restoration); not run in this session |
+| TEST-68 | Interaction parity, races, persistence and focus restoration | PASS (browser) | Full acceptance run 2026-12-19: rapid clicks, persistence and focus restoration verified; full e2e 21/21 passed |
 
 ## Backend-dependent scenarios
 

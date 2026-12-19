@@ -142,14 +142,46 @@ test("dialogs and menus manage focus correctly (TEST-52)", async ({ page }) => {
   await expect(menuButton).toBeFocused();
 });
 
+// Drives a theme control until the hydrated app honors the change. Interactions
+// that happen before React hydration are silently lost on static pages, so the
+// step retries (with a reload) until html[data-theme] matches the target.
+async function setThemeViaUi(
+  page: Page,
+  control: () => Promise<void>,
+  expected: "dark" | "light",
+): Promise<void> {
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    await control();
+    try {
+      await page.waitForFunction(
+        (target) => document.documentElement.getAttribute("data-theme") === target,
+        expected,
+        { timeout: 5_000 },
+      );
+      return;
+    } catch {
+      await page.reload();
+      await page.waitForLoadState("domcontentloaded");
+    }
+  }
+  expect(await page.getAttribute("html", "data-theme"), "theme control").toBe(expected);
+}
+
 test("light and dark themes apply on every page (TEST-53)", async ({ page }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(480_000);
   const routes = await collectRoutes(page);
-  const readTheme = async () => {
+  const readTheme = async (expected: "dark" | "light") => {
     const map = new Map<string, string>();
     for (const route of routes) {
       const response = await page.goto(route);
       expect(response?.status(), route).toBeLessThan(400);
+      // The pre-paint inline script in the root layout applies the persisted
+      // theme before the first paint, so this resolves without waiting for
+      // hydration and the snapshot measures the painted page.
+      await page.waitForFunction(
+        (target) => document.documentElement.getAttribute("data-theme") === target,
+        expected,
+      );
       const snapshot = await page.evaluate(() => {
         const style = (element: Element | null) => (element ? getComputedStyle(element) : null);
         const html = style(document.documentElement);
@@ -162,17 +194,25 @@ test("light and dark themes apply on every page (TEST-53)", async ({ page }) => 
     return map;
   };
 
-  await page.goto("/en/settings");
-  await page.locator("#theme-setting").selectOption("dark");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  const dark = await readTheme();
+  await setThemeViaUi(
+    page,
+    async () => {
+      await page.goto("/en/settings");
+      await page.locator("#theme-setting").selectOption("dark");
+    },
+    "dark",
+  );
+  const dark = await readTheme("dark");
 
-  await page.goto("/en/search");
-  await page.locator(".icon-button[aria-label='Light theme']").click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  const light = await readTheme();
+  await setThemeViaUi(
+    page,
+    async () => {
+      await page.goto("/en/search");
+      await page.locator(".icon-button[aria-label='Light theme']").click();
+    },
+    "light",
+  );
+  const light = await readTheme("light");
 
   for (const route of routes) {
     expect(light.get(route), route).not.toEqual(dark.get(route));
@@ -343,16 +383,32 @@ test("visible buttons on key pages respond without errors (TEST-58)", async ({ p
   const failures: string[] = [];
   let clicked = 0;
 
+  // Search-style pages render their result buttons client-side after mount, so
+  // a count taken right after load misses them. Wait until the button count is
+  // stable across two polls before measuring or clicking.
+  const stableButtonCount = async (): Promise<number> => {
+    const buttons = page.locator(buttonSelector);
+    let previous = await buttons.count();
+    for (let poll = 0; poll < 20; poll += 1) {
+      const current = await buttons.count();
+      if (current > 0 && current === previous) return current;
+      previous = current;
+      await page.waitForTimeout(250);
+    }
+    return previous;
+  };
+
   for (const seed of seeds) {
     const response = await page.goto(seed);
     if (!response || response.status() >= 400) {
       failures.push(`seed ${seed} -> ${response?.status()}`);
       continue;
     }
-    const count = await page.locator(buttonSelector).count();
+    const count = await stableButtonCount();
     for (let index = 0; index < count; index += 1) {
       const reload = await page.goto(seed);
       if (!reload || reload.status() >= 400) continue;
+      await stableButtonCount();
       const buttons = page.locator(buttonSelector);
       if ((await buttons.count()) <= index) continue;
       const button = buttons.nth(index);

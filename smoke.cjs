@@ -51,10 +51,13 @@ function launchOptions() {
 
     await page.goto(`${baseURL}/en/search?collection=needs`);
     const needLinks = page.locator(".opportunity-card h3 a");
+    // URL filters are applied client-side after mount; wait for the results.
+    await needLinks.first().waitFor();
     const needHrefs = await needLinks.evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")));
     assert.ok(needHrefs.length > 0, "needs collection should not be empty");
     for (const href of needHrefs) assert.match(href || "", /\/need\//);
     await page.goto(`${baseURL}/en/search?collection=archive`);
+    await page.locator(".opportunity-card").first().waitFor();
     assert.ok((await page.locator(".opportunity-card").count()) > 0, "archive collection should not be empty");
 
     await page.goto(`${baseURL}/en/opportunities`);

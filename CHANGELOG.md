@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v3.0 continuation 6 — 2026-12-19
+
+- Theme: a pre-paint inline script in the root layout applies the persisted `pn2:state` theme before the first paint, mirroring `applyTheme()`; dark users no longer see a light flash on fresh loads (P2-12).
+- Acceptance: `tests/e2e/acceptance.spec.ts` ran to completion on the production server — TEST-51..TEST-58 and TEST-68 all PASS, full e2e 21/21, smoke PASS.
+- Tests hardened: TEST-53 drives the theme control until `html[data-theme]` matches and waits for the persisted theme before each snapshot; TEST-58 waits for a stable button count before measuring and clicking (all ~69 seeded buttons, CI previously clicked 33); smoke waits for client-rendered needs/archive results; Chromium launches with `--no-sandbox --disable-dev-shm-usage --disable-gpu` (P2-13).
+- The `frontend-v3` CI failure on `main` (`5516b2d`/`f477a97`) came from the TEST-53/TEST-58 hydration races above; this release fixes the root causes and re-runs CI.
+
 ## v3.0 continuation 5 — 2026-12-19
 
 - GitHub Pages: added a static export (`npm run build:pages`, base path `/PajouhNama`, `scripts/build-pages.mjs`), a local preview server (`scripts/preview-pages.mjs`) and `.github/workflows/deploy-pages.yml` that publishes `out/` to `gh-pages` on every push to `main`.

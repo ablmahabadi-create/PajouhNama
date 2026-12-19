@@ -5,6 +5,7 @@
 - GitHub Pages: added a static export (`npm run build:pages`, base path `/PajouhNama`, `scripts/build-pages.mjs`), a local preview server (`scripts/preview-pages.mjs`) and `.github/workflows/deploy-pages.yml` that publishes `out/` to `gh-pages` on every push to `main`.
 - Static hosting: search, compare, planner and folders now read URL filters in the browser; catalog detail routes have `generateStaticParams`; folder detail uses `/folders?folder=<id>`; base-path handling added for images, fonts, form actions, link sharing and the legacy hash bridge; `robots.txt`/`sitemap.xml` are forced static; removed request-header use from the root layout.
 - Tests: Playwright 12/12 and smoke pass on both the Node server and the static export; added browser tests for TEST-08 and TEST-16 (both PASS).
+- Verified `deploy-pages` and `frontend-v3` workflows succeeded on `main`; the live GitHub Pages URL serves the v3 app (checked in a real browser: root redirect, search results, detail page, font, RTL/LTR, no overflow or page errors).
 
 ## v3.0 continuation 4 — 2026-12-19
 

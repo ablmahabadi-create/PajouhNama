@@ -17,18 +17,20 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       # Playwright starts and stops its own webServer; no blocking dev server here.
       - run: npm run test:e2e
+      # The dev webServer writes .next; rebuild before starting production.
+      - name: Build production after browser tests
+        run: npm run build
       - name: Start production server
         run: |
-          nohup ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3000 > /tmp/pajouhnama-next.log 2>&1 &
+          nohup ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3100 > /tmp/pajouhnama-next.log 2>&1 &
           echo $! > /tmp/pajouhnama-next.pid
           ready=0
           for attempt in $(seq 1 60); do
-            if curl -sf --max-time 5 http://127.0.0.1:3000/fa > /dev/null; then
+            if curl -sf --max-time 5 http://127.0.0.1:3100/fa > /dev/null; then
               ready=1
               break
             fi
@@ -39,9 +41,9 @@ jobs:
             exit 1
           fi
       - name: Run production smoke test
-        run: npm run smoke
+        run: NEXT_BASE_URL=http://127.0.0.1:3100 npm run smoke
       - name: Check internal links
-        run: NEXT_BASE_URL=http://127.0.0.1:3000 npm run check:links
+        run: NEXT_BASE_URL=http://127.0.0.1:3100 npm run check:links
       - name: Stop production server
         if: always()
         run: |

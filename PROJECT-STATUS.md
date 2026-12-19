@@ -34,7 +34,7 @@ See `TEST-REPORT.md` and `PERFORMANCE-REPORT.md` for commands, environment and l
 - The complete TEST-01–TEST-68 acceptance matrix has not been executed end to end; do not interpret the passing suites as full contract certification.
 - Firefox/WebKit, full manual keyboard/screen-reader review, all dark-mode pages, all internal buttons, concurrent-session migration, quota/corrupt-storage scenarios and every performance/SEO acceptance case remain not run or only partially covered.
 - Backend, real authentication, admin/editorial workflows, live data ingestion and real notifications are deferred by the frontend-only scope.
-- The first GitHub Actions run failed in the combined production smoke/link-check step after the earlier checks passed; the workflow has been split for diagnosis and a rerun is pending.
+- The first two GitHub Actions runs failed in the production-server phase; the dev webServer had overwritten `.next`. CI now rebuilds production after E2E and uses a separate production port. The equivalent local sequence passes; remote CI status is tracked on PR #1.
 - `npm audit` is not clean: remaining advisories affect the pinned Next.js/next-intl/Zod and Vitest toolchain. Next.js was upgraded within the 15.x line and Playwright was updated, but full major-version migrations were not undertaken in this frontend refresh; review these advisories before public deployment.
 - The source ZIP has been generated, extracted, installed, built and browser-tested; the actual GitHub Actions run and complete acceptance matrix remain open.
 

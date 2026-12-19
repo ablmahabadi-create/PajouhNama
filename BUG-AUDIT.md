@@ -14,7 +14,7 @@ This file records the confirmed issues addressed in the active Next.js refresh. 
 | P1-05 | High | Profile form and provider state could diverge after navigation. | Added profile-form synchronization with workspace state. | Browser smoke passes. |
 | P2-01 | Medium | Saved-search editing lacked complete local controls. | Added rename/share/run/delete controls and provider update support. | Playwright saved-search flow passes. |
 | P2-02 | Medium | Build emitted autoprefixer mixed-support warnings. | Replaced the affected `align-items: end` declarations with `flex-end`. | Final production build has no autoprefixer warning. |
-| P2-03 | Medium | CI smoke server could be left without explicit cleanup. | Combined startup/readiness/smoke in one CI step with an exit trap. | Workflow updated; remote Actions run still to be verified. |
+| P2-03 | Medium | CI smoke server cleanup and combined smoke/link-check diagnosis were unclear. | Background server with readiness and `always()` cleanup; smoke and link checks are separate steps. | First CI run failed in the combined step; rerun pending. |
 | P2-04 | Medium | A folder link rendered from hydrated local state could occasionally ignore an immediate click. | Folder navigation uses native anchors so it works before/after hydration; the browser test also waits for the destination URL. | Repeated full Playwright runs pass (three consecutive runs). |
 | P2-05 | Medium | Source ZIP could omit the active `coverage` route because the test-output ignore rule was too broad. | Restricted generated-directory exclusions to the repository root and added required-archive-file assertions. | Extracted source diff and 76-page build pass. |
 

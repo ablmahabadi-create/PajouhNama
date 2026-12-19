@@ -51,10 +51,9 @@ function launchOptions() {
 
     await page.goto(`${baseURL}/en/search?collection=needs`);
     const needLinks = page.locator(".opportunity-card h3 a");
-    assert.ok((await needLinks.count()) > 0, "needs collection should not be empty");
-    for (let index = 0; index < (await needLinks.count()); index += 1) {
-      assert.match((await needLinks.nth(index).getAttribute("href")) || "", /\/need\//);
-    }
+    const needHrefs = await needLinks.evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")));
+    assert.ok(needHrefs.length > 0, "needs collection should not be empty");
+    for (const href of needHrefs) assert.match(href || "", /\/need\//);
     await page.goto(`${baseURL}/en/search?collection=archive`);
     assert.ok((await page.locator(".opportunity-card").count()) > 0, "archive collection should not be empty");
 

@@ -18,7 +18,7 @@ Environment: local Linux sandbox, Node.js v22.22.3, npm 10.9.8, Next.js producti
 | Extracted source ZIP: smoke and Playwright | **PASS** | Smoke PASS and **10/10** browser tests on the extracted production server. |
 | Final local Lighthouse `/fa` | **Performance 90 / Accessibility 100 / Best practices 100 / SEO 58** | Single local demo run after the final dependency update; not a deployed-site or before/after benchmark. |
 
-The production server used for the browser runs was `next start` on port 3001. Playwright also has a `webServer` configuration for CI. The GitHub Actions workflow has been written, but its real remote execution is not yet a local test result. `npm ci` succeeds, but `npm audit` still reports advisories in the pinned dependency toolchain; this is an open security-review item, not a clean-audit claim.
+The production server used for the browser runs was `next start` on port 3001. Playwright also has a `webServer` configuration for CI. The first GitHub Actions run (`50431276923`) passed install, lint, typecheck, unit tests, build and Playwright, but failed the combined production smoke/link-check step. Raw logs could not be fetched from the sandbox; the workflow now separates those checks and the smoke locator is atomic for the rerun. `npm ci` succeeds, but `npm audit` still reports advisories in the pinned dependency toolchain; this is an open security-review item, not a clean-audit claim.
 
 ## Acceptance-test coverage
 
